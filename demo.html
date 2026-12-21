@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One more pair · A stable matching experiment by Anthony W. Jung</title>
+<meta name="description" content="Allow the one pair who want each other. Test 50 independent choices, then find out why 9,510 is a hard limit.">
+<style>
+:root{--ink:#102f3b;--sub:#48626a;--sea:#007363;--tint:#def2ea;--clay:#a63b1f;--warm:#ffeddf;--line:#cdd8d4;--paper:#fbfaf5;--serif:Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(94%,1020px);margin:auto}
+header,footer,.row,.head,.controls, .bounds{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:25px 0 18px;border-bottom:2px solid var(--ink)}
+.logo{font: bold 25px/1 var(--serif);display:flex;align-items:center;gap:11px}
+header span,small,footer,.note{font-size:14px;color:var(--sub)}
+a{color:var(--sea);text-underline-offset:4px}
+button,input{font:inherit;cursor:pointer;accent-color:var(--sea)}
+button{padding:9px 15px;border-radius:7px;background:transparent;border:1px solid #9cb6b4;color:var(--ink);font-size:15px;line-height:1.25;font-weight:550}
+button:hover{background:#e9edeb}
+button:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #2173c5;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+h1,h2{font:normal clamp(39px,5.3vw,65px)/1.04 var(--serif);letter-spacing:-.042em;text-wrap:balance}
+h2{font-size:clamp(32px,4.25vw,45px)}
+h3{font: bold 23px/1.25 var(--serif)}
+.label{font:bold 12px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;text-transform:uppercase;letter-spacing:.12em;color:var(--sea)}
+section{padding:44px 0;border-top:1px solid var(--line)}
+section:first-child{border:none}
+.split{display:grid;grid-template-columns:1fr 1.18fr;gap:4.4%;align-items:center}
+.copy{display:grid;gap:17px}
+.copy p{max-width:45em;text-wrap:pretty}
+em{font-style:normal;color:var(--sea)}
+.toggle{display:flex;gap:4px;background:#e2eae6;max-width:100%;width:fit-content;padding:4px;border-radius:10px}
+.toggle button{border:none;padding:11px 19px}
+.toggle [aria-pressed=true]{background:var(--ink);color:white}
+.panel{color:white;background:var(--ink);padding:29px 32px 25px;border-radius:15px}
+.panel .label{color:#abdad6}
+.panel #count{font:bold clamp(24px,3.32vw,41px)/1.15 var(--serif);color:#92f0cf;letter-spacing:-.022em;margin:18px 0 4px}
+#pair{margin-top:23px;border-top:1px solid #48606a;padding-top:18px;font-size:15px;min-height:4.45em;color:#e4efee}
+#metrics{display:flex;gap:12%;margin-top:25px;font-size:14px;color:#def0ef}
+#metrics b{display:block;font:bold 27px var(--serif);color:white}
+#intro{font-size:18px;min-height:5em}
+.blurb{max-width:760px;margin:14px 0 21px}
+.head{margin-bottom:10px}
+.fold{border:1px solid var(--line);border-radius:14px;background:white;padding:24px}
+#squares{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px;margin:17px 0}
+.cell{padding:2px 0;min-height:42px;background:var(--tint);color:var(--sea);border:1px solid transparent;display:grid;place-items:center}
+.cell[aria-pressed=true]{background:var(--warm);color:var(--clay)}
+.cell svg{width:100%;max-width:56px;max-height:46px;display:block}
+.cell:hover{border-color:currentColor}
+.cell[aria-current=true]{box-shadow:0 0 0 2px var(--ink)}
+.controls{justify-content:flex-start;gap:8px}
+#partners{font-weight:600}
+#check{background:var(--tint);padding:13px 17px;border-radius:8px;color:#005c51;font-weight:600;margin:17px 0}
+#check.partial{background:var(--warm);color:#7b321c}
+details{margin-top:18px;font-size:15px;color:var(--sub)}
+summary{cursor:pointer;color:var(--ink);font-weight:600}
+details p{max-width:780px;margin:10px 0}
+.calculator{align-items:start;margin:25px 0 20px}
+label{font-size:16px;font-weight:600}
+output{font-weight:bold;color:var(--sea)}
+input[type=range]{width:100%;height:30px;margin:8px 0 0}
+.bounds{font-size:13px;color:var(--sub);margin:-3px 0 20px}
+#range{font:bold clamp(30px,4vw,44px)/1.1 var(--serif);margin:12px 0;letter-spacing:-.028em}
+.track{height:17px;background:#dee7e5;border-radius:4px;position:relative;margin:24px 0 9px}
+#span{height:100%;background:var(--sea);border-radius:3px;position:absolute;min-width:3px}
+#reason{min-height:4.6em;margin-top:18px}
+footer{border-top:2px solid var(--ink);padding:20px 0 42px}
+@media(max-width:780px){
+ main,header,footer{width:90%}.split{grid-template-columns:1fr;gap:23px}section{padding:32px 0}
+ .copy{gap:14px}#intro,#reason,#pair{min-height:0}header{gap:8px}body,#intro{font-size:16px}
+ .panel,.fold{padding:20px}#metrics{gap:14%}.panel #count{font-size:clamp(20px,6.5vw,38px)}
+ #squares{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+ #partners{font-size:15px}.controls button{padding:9px 11px;font-size:14px}.toggle button{padding:11px 14px}
+}
+@media(max-width:410px){
+ .fold{padding:15px 12px}#squares{gap:5px}.controls{gap:5px}
+ .toggle button{font-size:14px;padding:10px 11px}.cell{min-height:40px}
+ .row{gap:6px}.logo{font-size:23px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">
+  <svg width="33" height="25" viewBox="0 0 34 24" aria-hidden="true" fill="#007363">
+   <path d="M4 4L30 20M4 20L30 4" stroke="#007363" stroke-width="2.5"/>
+   <circle cx="4" cy="4" r="3.5"/><circle cx="4" cy="20" r="3.5"/><circle cx="30" cy="4" r="3.5"/><circle cx="30" cy="20" r="3.5"/>
+  </svg>One more pair
+ </div>
+ <span>A stable matching experiment &nbsp;·&nbsp; Anthony W. Jung</span>
+</header>
+<noscript>Enable JavaScript to run this offline experiment.</noscript>
+<main>
+<section class="split">
+ <div class="copy">
+  <div class="label">01 &nbsp; / &nbsp; One change &nbsp;·&nbsp; 100 people per side</div>
+  <h1>They <span id="verb">get</span><br><em>each other.</em></h1>
+  <p id="intro">Only one pair would rather be together: P49 and R50. Allow that pair. Run deferred acceptance again without changing any rankings.</p>
+  <div class="toggle" role="group" aria-label="Compare restricted outcomes">
+   <button id="before" aria-pressed="false">Before</button>
+   <button id="after" aria-pressed="true">After admitting P49 + R50</button>
+  </div>
+ </div>
+ <div class="panel" aria-live="polite" aria-atomic="true">
+  <div class="label" id="state"></div>
+  <div id="count"></div>
+  <p>full-market stable matchings <b>all 200</b> prefer</p>
+  <div id="metrics"><div><b id="allowed"></b>allowed pairs</div><div><b id="blocks"></b>full-market blockers</div></div>
+  <p id="pair"></p>
+ </div>
+</section>
+<section>
+ <div class="copy">
+  <div class="label">02 &nbsp; / &nbsp; The 50 squares</div>
+  <h2>Pick a matching. <em>Any matching.</em></h2>
+ </div>
+ <p class="blurb">The 200 pairs still forbidden after the change form 50 squares. Each joins two proposers to two receivers. Flip a square to switch their partners. Two choices, 50 times: <strong>2<sup>50</sup> stable assignments</strong>. None is allowed. All were stable in the full market from the start.</p>
+ <div class="fold">
+  <div class="head">
+   <div class="controls">
+    <button id="straight">All straight</button>
+    <button id="cross">All crossed</button>
+    <button id="mix">Shuffle</button>
+   </div>
+   <small id="id"></small>
+  </div>
+  <div id="squares" role="group" aria-label="Switch the assignment of each square"></div>
+  <div aria-live="polite" aria-atomic="true">
+   <div class="row"><span id="partners"></span><small id="bits"></small></div>
+   <p id="check"></p>
+   <p id="couple"></p>
+  </div>
+  <details>
+   <summary>Why can’t any pair block this assignment?</summary>
+   <p>In each square the two proposers agree on whether they prefer straight or crossed. The receivers want the opposite. Either way, one side gets its preferred pairing in the square, so no unused square edge can block.</p>
+   <p>Outside the squares, every old couple has someone who prefers either square option to the old partner. Everyone prefers either option to the new partner and all remaining choices. So the other 9,800 pairs cannot block either.</p>
+   <p>Here a pair blocks if both people prefer each other to their partners. The page runs deferred acceptance on the two allowed graphs and compares the selected assignment against all 10,000 pairs. Its choice ID starts at 0, with the top-left square worth 1. The count 2<sup>50</sup> comes from the proof, not a loop over every assignment.</p>
+  </details>
+ </div>
+</section>
+<section>
+ <div class="copy">
+  <div class="label">03 &nbsp; / &nbsp; The sharp limit</div>
+  <h2>What if 9,702 pairs want to switch?</h2>
+ </div>
+ <p class="blurb">That is the most possible if everyone stays matched. Yet at 9,702 <strong>not one</strong> stable assignment can make everyone strictly better off. Even one brings the ceiling down to <strong>9,510</strong>.</p>
+ <p class="blurb">Now compare <b>different markets</b> of the same size. Require at least this many unanimous alternatives with no couple in common between any two. Zero means no requirement. In the opening example only two can avoid reusing a couple, despite the enormous total.</p>
+ <div class="split calculator">
+  <div>
+   <div class="row"><label for="d">Disjoint alternatives required</label><output for="d" id="dval"></output></div>
+   <input type="range" id="d" min="0" max="48" value="1">
+   <div class="bounds"><span>0</span><span>48</span></div>
+   <div class="row"><label for="h">Allowed pairs after insertion</label><output for="h" id="hval"></output></div>
+   <input type="range" id="h" min="200" max="9900" value="200">
+   <div class="bounds"><span id="hmin"></span><span id="hmax"></span></div>
+   <div class="controls">
+    <button id="peak">No requirement</button><button id="one">Require one</button><button id="opening">Opening example</button>
+   </div>
+   <p class="note" style="margin-top:14px">The allowed-pair slider stays inside the feasible range as the requirement changes.</p>
+  </div>
+  <div class="fold" aria-live="polite" aria-atomic="true">
+   <div class="label">Possible full-market blocker counts</div>
+   <div id="range"></div>
+   <p id="reason"></p>
+   <div class="track" aria-hidden="true"><div id="span"></div></div>
+   <div class="bounds"><span>0</span><span>10,000 pairs</span></div>
+   <p class="note">Every integer in the highlighted range is possible, even keeping the allowed lists and both outcomes fixed. Only forbidden partners need to move in the rankings between examples.</p>
+  </div>
+ </div>
+ <details>
+  <summary>Where does the ceiling come from?</summary>
+  <p>Anyone who prefers the new outcome to the old one is a winner. If even one unanimous alternative exists, every old couple must split and have exactly one winner. With d ≥ 1 disjoint alternatives there must be at least d + 2 winners per side.</p>
+  <p>Two winners cannot form a new blocker: they would have blocked before. Exclude the old couples, the new couples and the rectangle of winner pairs, counting P49 + R50 (or the corresponding new pair) only once. For d = 1 this excludes at least 200 + 3 × 97 − 1 = 490 pairs. That leaves 9,510.</p>
+  <p>Each of d disjoint alternatives uses 100 different forbidden blockers. The theorem proves this lower bound and both ceilings are sharp: the upper endpoint is the smaller of the number forbidden and 99² − (d + 2)(98 − d). Without an alternative requirement the separate bound is the smaller of the number forbidden and 97 × min(100, allowed − 100) + 2.</p>
+ </details>
+</section>
+</main>
+<footer>
+ <span>Anthony W. Jung &nbsp;·&nbsp; AI-assisted research preprint</span>
+ <span><a href="https://github.com/anthony0727/stable-matching-one-edge/blob/main/preprints/One-more-pair-December-21-2026/paper.pdf">Read the paper</a> &nbsp;·&nbsp; <a href="https://github.com/anthony0727/stable-matching-one-edge/tree/main/lean">Lean proofs</a> &nbsp;·&nbsp; <a href="https://github.com/anthony0727/stable-matching-one-edge">Repository</a></span>
+</footer>
+<script>
+"use strict";
+const el = id => document.getElementById(id);
+const fmt = x => x.toLocaleString("en-US");
+const people = Array.from({length:100}, (_, i) => i);
+const invert = a => { const out = []; a.forEach((j,i) => { out[j]=i; }); return out; };
+const digits = Array(50).fill(false);
+let after = true, focusIndex = 24;
+
+function partner(i, cross) {
+  const start = i < 50 ? 0 : 50;
+  const v = start + (2*Math.floor(i/2) - start + 48) % 50;
+  return v + (cross ? 1-i%2 : i%2);
+}
+const straight = people.map(i => partner(i,false)), crossed = people.map(i => partner(i,true));
+const old = people.slice(), next = people.map(i => (i+1)%100);
+function lists(s,c,m,n,wins) {
+  return people.map(i => {
+    const top = wins(i) ? [s[i],c[i],n[i],m[i]] : [m[i],c[i],s[i],n[i]];
+    return top.concat(people.filter(j => !top.includes(j)));
+  });
+}
+const P = lists(straight,crossed,old,next,i => i<50);
+const R = lists(invert(straight),invert(crossed),invert(old),invert(next),j => j>=50);
+const pr = P.map(invert), rr = R.map(invert);
+function allowed(i,j,added) {
+  return j!==straight[i] && j!==crossed[i] && (added || i!==49 || j!==50);
+}
+// Rerun proposer-side DA from an empty matching on each allowed graph.
+function run(added) {
+  const rows = P.map((row,i) => row.filter(j => allowed(i,j,added)));
+  const free = people.slice(), index = Array(100).fill(0), held = [];
+  while (free.length) {
+    const i=free.pop(), j=rows[i][index[i]++], k=held[j];
+    if (j===undefined) throw Error("Expected a perfect outcome");
+    if (k===undefined || rr[j][i]<rr[j][k]) {
+      if (k!==undefined) free.push(k);
+      held[j]=i;
+    } else free.push(i);
+  }
+  return {assignment:invert(held), size:rows.reduce((total,row) => total+row.length,0)};
+}
+function blockers(a) {
+  const r = invert(a);
+  let b=0;
+  for (const i of people) for (const j of people)
+    if (pr[i][j]<pr[i][a[i]] && rr[j][i]<rr[j][r[j]]) b++;
+  return b;
+}
+const beforeRun=run(false), afterRun=run(true);
+const cells = digits.map((_,r) => {
+  const b=document.createElement("button");
+  b.className="cell";
+  b.onclick=() => {digits[r]=!digits[r];focusIndex=r;render();};
+  el("squares").append(b);
+  return b;
+});
+function glyph(cross) {
+  const paths=cross?"M8 8L46 32M8 32L46 8":"M8 8H46M8 32H46";
+  return '<svg viewBox="0 0 54 40" fill="currentColor" aria-hidden="true">'+
+    '<path d="'+paths+'" stroke="currentColor" stroke-width="2.3"/>'+
+    '<circle cx="8" cy="8" r="4"/><circle cx="46" cy="8" r="4"/>'+
+    '<circle cx="8" cy="32" r="4"/><circle cx="46" cy="32" r="4"/></svg>';
+}
+function render() {
+  const a = people.map(i => partner(i,digits[Math.floor(i/2)])), rev=invert(a);
+  let choice=0;
+  cells.forEach((button,k) => {
+    const u=2*k;
+    if (digits[k]) choice+=2**k; // All 50 bits fit exactly in a JS safe integer.
+    button.innerHTML=glyph(digits[k]);
+    button.setAttribute("aria-pressed",String(digits[k]));
+    button.setAttribute("aria-current",String(k===focusIndex));
+    button.title="Square "+(k+1)+": P"+u+" with R"+a[u]+", P"+(u+1)+" with R"+a[u+1]+". Toggle crossing.";
+    button.setAttribute("aria-label",button.title);
+  });
+  const i=2*focusIndex;
+  el("id").textContent="Choice ID: "+fmt(choice);
+  el("partners").textContent="Square "+(focusIndex+1)+" · P"+i+" + R"+a[i]+"   /   P"+(i+1)+" + R"+a[i+1];
+  el("bits").textContent=digits.filter(Boolean).length+" of 50 crossed";
+  const ref=(after?afterRun:beforeRun).assignment, refR=invert(ref);
+  const betterP=people.filter(i=>pr[i][a[i]]<pr[i][ref[i]]).length;
+  const betterR=people.filter(j=>rr[j][rev[j]]<rr[j][refR[j]]).length;
+  const score=blockers(a);
+  el("check").classList.toggle("partial",betterP+betterR<200 || score!==0);
+  el("check").textContent=score+" full-market blockers · "+(betterP+betterR)+" of 200 prefer this to the "+(after?"new":"original")+" outcome.";
+  el("couple").textContent="P49 gets R"+a[49]+". R50 gets P"+rev[50]+". "+(after?
+    "Both prefer those partners to each other. Try flipping squares 25 and 27.":
+    "Both prefer those partners, but 100 other people prefer their original partners. Admit the pair above to see the difference.");
+}
+function setStage(on) {
+  after=on;
+  el("verb").textContent=on?"get":"want";
+  const {size,assignment:a}=on?afterRun:beforeRun;
+  el("after").setAttribute("aria-pressed",String(on));
+  el("before").setAttribute("aria-pressed",String(!on));
+  el("state").textContent=on?"After  /  P49 and R50 together":"Before  /  P49 and R50 apart";
+  el("count").textContent=fmt(on?2**50:0);
+  el("allowed").textContent=fmt(size);
+  el("blocks").textContent=fmt(blockers(a));
+  el("pair").textContent=on?
+    "Even P49 and R50 prefer every one of these assignments to being together. All 100 original couples split.":
+    "P49 is with R"+a[49]+" and R50 is with P"+invert(a)[50]+". Only P49 and R50 would both prefer to switch to each other.";
+  render();
+}
+el("before").onclick=()=>setStage(false);
+el("after").onclick=()=>setStage(true);
+el("straight").onclick=()=>{digits.fill(false);render();};
+el("cross").onclick=()=>{digits.fill(true);render();};
+el("mix").onclick=()=>{for(let i=0;i<50;i++) digits[i]=Math.random()<.5;render();};
+setStage(true);
+
+// The exact intervals for n = 100 with both outcomes perfect.
+function update(hTarget) {
+  const d=Number(el("d").value), slider=el("h");
+  const min=d===0?102:200, max=10000-100*d;
+  const h=Math.max(min,Math.min(max,hTarget));
+  slider.min=min;slider.max=max;slider.value=h;
+  el("dval").textContent=d;
+  el("hmin").textContent=fmt(min);el("hmax").textContent=fmt(max);
+  el("hval").textContent=fmt(h);
+  const cap=d===0?97*Math.min(100,h-100)+2:99**2-(d+2)*(98-d);
+  const lo=100*d, hi=Math.min(10000-h,cap);
+  el("range").textContent=lo===hi?"Only "+fmt(lo):fmt(lo)+" to "+fmt(hi);
+  el("span").style.left=(lo/100)+"%";
+  el("span").style.width=((hi-lo)/100)+"%";
+  const why=d===0?"There is no requirement on alternatives.":
+    "The required alternatives use "+fmt(lo)+" distinct blocking pairs.";
+  const limit=hi===10000-h?"Only "+fmt(hi)+" pairs are forbidden.":d===0?
+    "With this budget the sharp ceiling is "+fmt(cap)+".":
+    "The winner count rules out more than "+fmt(cap)+".";
+  el("reason").textContent=why+" "+limit;
+}
+function preset(d,h) {el("d").value=d;update(h);}
+el("peak").onclick=()=>preset(0,200);
+el("one").onclick=()=>preset(1,200);
+el("opening").onclick=()=>preset(2,9800);
+el("d").oninput=el("h").oninput=()=>update(Number(el("h").value));
+preset(1,200);
+</script>
+</body>
+</html>

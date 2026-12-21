@@ -1,0 +1,180 @@
+OneEdge.Repair.measured {n : ℕ} {p : OneEdge.Profile n} {G : OneEdge.Graph n} {e : OneEdge.Pair n}
+  {f g : OneEdge.Assignment n} (r : OneEdge.Repair p G e f g) (hn : 2 ≤ n) :
+  have lost := n - (SampledDA.matched g).card;
+  OneEdge.Feasible n (Finset.card (insert e G)) lost ∧
+    (SampledDA.blocking p g).card ≤ OneEdge.bound n (Finset.card (insert e G)) lost
+OneEdge.feasible_iff {n h L : ℕ} (hn : 2 ≤ n) : (OneEdge.scores n h L).Nonempty ↔ OneEdge.Feasible n h L
+OneEdge.sharp {n h L : ℕ} (hn : 2 ≤ n) (hf : OneEdge.Feasible n h L) :
+  IsGreatest (OneEdge.scores n h L) (OneEdge.bound n h L) ∧
+    IsGreatest (OneEdge.uniqueScores n h L) (OneEdge.bound n h L)
+OneEdge.sharp_overall {n L : ℕ} (hn : 2 ≤ n) (hl : L ≤ 1) :
+  IsGreatest {b | ∃ h, b ∈ OneEdge.scores n h L} (OneEdge.peak n L) ∧
+    OneEdge.peak n L ∈ OneEdge.uniqueScores n (2 * n - L) L
+OneEdge.shared_trace {n h L : ℕ} (hn : 2 ≤ n) (hf : OneEdge.Feasible n h L) :
+  ∃ p G e f g,
+    Finset.card (insert e G) = h ∧
+      (SampledDA.matched g).card + L = n ∧
+        OneEdge.Repair p G e f g ∧
+          OneEdge.UniqueStable p G f ∧
+            OneEdge.UniqueStable p (insert e G) g ∧
+              (SampledDA.blocking p g).card = OneEdge.bound n h L ∧
+                ∀ (b : ℕ),
+                  L ≤ b →
+                    b ≤ OneEdge.bound n h L →
+                      ∃ p',
+                        OneEdge.SameRanks p p' (insert e G) ∧
+                          OneEdge.SameSteps p p' (insert e G) ∧
+                            OneEdge.Repair p' G e f g ∧
+                              OneEdge.UniqueStable p' G f ∧
+                                OneEdge.UniqueStable p' (insert e G) g ∧ (SampledDA.blocking p' g).card = b
+OneEdge.spectrum {n h L : ℕ} (hn : 2 ≤ n) (hf : OneEdge.Feasible n h L) :
+  OneEdge.scores n h L = Set.Icc L (OneEdge.bound n h L) ∧ OneEdge.uniqueScores n h L = Set.Icc L (OneEdge.bound n h L)
+OneEdge.hundred :
+  IsGreatest {b | ∃ h, b ∈ OneEdge.scores 100 h 0} 9702 ∧
+    9702 ∈ OneEdge.uniqueScores 100 200 0 ∧
+      IsGreatest {b | ∃ h, b ∈ OneEdge.scores 100 h 1} 9703 ∧ 9703 ∈ OneEdge.uniqueScores 100 199 1
+OneEdge.hundred_scores : OneEdge.scores 100 200 0 = Set.Icc 0 9702 ∧ OneEdge.uniqueScores 100 200 0 = Set.Icc 0 9702
+OneEdge.alternative_iff {n : ℕ} {p : OneEdge.Profile n} {H : OneEdge.Graph n} {g a : OneEdge.Assignment n}
+  (hs : SampledDA.StableOn p H g) (hp : OneEdge.Perfect g) :
+  a ∈ OneEdge.alternatives p g ↔ SampledDA.StableOn p Finset.univ a ∧ OneEdge.EveryonePrefers p a g
+OneEdge.Repair.none_before {n : ℕ} {p : OneEdge.Profile n} {G : OneEdge.Graph n} {f g : OneEdge.Assignment n}
+  {e : OneEdge.Pair n} (r : OneEdge.Repair p G e f g) (hn : 2 ≤ n) : OneEdge.alternatives p f = ∅
+OneEdge.perfect_missing_bound {n : ℕ} {H : OneEdge.Graph n} (hs : OneEdge.Sparse H) (F : Finset (OneEdge.Assignment n))
+  (hF : ∀ a ∈ F, OneEdge.Perfect a ∧ Function.Injective a ∧ Disjoint (SampledDA.matched a) H) : F.card ≤ 2 ^ (n / 2)
+OneEdge.degree_bound {n : ℕ} {p : OneEdge.Profile n} {H : OneEdge.Graph n} {g : OneEdge.Assignment n}
+  (hg : SampledDA.StableOn p H g) (hs : OneEdge.Sparse H) : (OneEdge.alternatives p g).card ≤ 2 ^ (n / 2)
+OneEdge.degree_sharp {n : ℕ} (hn : 12 ≤ n) (hd : 4 ∣ n) :
+  ∃ p G e f g,
+    OneEdge.Repair p G e f g ∧
+      OneEdge.Perfect g ∧
+        OneEdge.UniqueStable p G f ∧
+          OneEdge.UniqueStable p (insert e G) g ∧
+            e ∉ G ∧
+              e ∈ SampledDA.matched g ∧
+                Finset.card G = n * n - 2 * n - 1 ∧
+                  Finset.card (insert e G) = n * n - 2 * n ∧
+                    OneEdge.TwoMissing (insert e G) ∧
+                      SampledDA.blocking p g = (insert e G)ᶜ ∧
+                        (SampledDA.blocking p g).card = 2 * n ∧
+                          OneEdge.alternatives p f = ∅ ∧ (OneEdge.alternatives p g).card = 2 ^ (n / 2)
+OneEdge.saturation {n : ℕ} {p : OneEdge.Profile n} {H : OneEdge.Graph n} {g : OneEdge.Assignment n}
+  (hs : SampledDA.StableOn p H g) (hd : OneEdge.Sparse H) (hc : (OneEdge.alternatives p g).card = 2 ^ (n / 2))
+  (a : OneEdge.Assignment n) :
+  a ∈ OneEdge.alternatives p g ↔ OneEdge.Perfect a ∧ Function.Injective a ∧ Disjoint (SampledDA.matched a) H
+OneEdge.disjoint_bound {n : ℕ} {p : OneEdge.Profile n} {G : OneEdge.Graph n} {e : OneEdge.Pair n}
+  {f g : OneEdge.Assignment n} {A : Finset (OneEdge.Assignment n)} (r : OneEdge.Repair p G e f g)
+  (hg : OneEdge.Perfect g) (ha : OneEdge.DisjointAlts p g A) : A.card ≤ n / 2 - 2
+OneEdge.disjoint_sharp {n : ℕ} (hn : 2 ≤ n) : IsGreatest (OneEdge.disjointSizes n) (n / 2 - 2)
+OneEdge.hundred_unanimous :
+  ∃ p G e f g,
+    OneEdge.Repair p G e f g ∧
+      OneEdge.Perfect g ∧
+        OneEdge.UniqueStable p G f ∧
+          OneEdge.UniqueStable p (insert e G) g ∧
+            e ∉ G ∧
+              e ∈ SampledDA.matched g ∧
+                Finset.card G = 9799 ∧
+                  Finset.card (insert e G) = 9800 ∧
+                    OneEdge.TwoMissing (insert e G) ∧
+                      SampledDA.blocking p g = (insert e G)ᶜ ∧
+                        (SampledDA.blocking p g).card = 200 ∧
+                          OneEdge.alternatives p f = ∅ ∧
+                            (OneEdge.alternatives p g).card = 2 ^ 50 ∧
+                              (OneEdge.alternatives p g).card = 1125899906842624 ∧
+                                (∀ (a : OneEdge.Assignment 100),
+                                    a ∈ OneEdge.alternatives p g ↔
+                                      SampledDA.StableOn p Finset.univ a ∧ OneEdge.EveryonePrefers p a g) ∧
+                                  ∀ (a : OneEdge.Assignment 100),
+                                    a ∈ OneEdge.alternatives p g ↔
+                                      OneEdge.Perfect a ∧
+                                        Function.Injective a ∧ Disjoint (SampledDA.matched a) (insert e G)
+OneEdge.hundred_disjoint : IsGreatest (OneEdge.disjointSizes 100) 48
+OneEdge.joint_bound {n d : ℕ} {p : OneEdge.Profile n} {G : OneEdge.Graph n} {e : OneEdge.Pair n}
+  {f g : OneEdge.Assignment n} {A : Finset (OneEdge.Assignment n)} (r : OneEdge.Repair p G e f g)
+  (hg : OneEdge.Perfect g) (ha : OneEdge.DisjointAlts p g A) (hd : 1 ≤ d) (hle : d ≤ A.card) :
+  OneEdge.jointFeasible n (Finset.card (insert e G)) d ∧
+    n * d ≤ (SampledDA.blocking p g).card ∧
+      (SampledDA.blocking p g).card ≤ OneEdge.jointMax n (Finset.card (insert e G)) d
+OneEdge.joint_shared {n d h : ℕ} (hd : 1 ≤ d) (hf : OneEdge.jointFeasible n h d) :
+  ∃ p G e f g A,
+    Finset.card (insert e G) = h ∧
+      A.card = d ∧
+        e ∈ SampledDA.matched g ∧
+          OneEdge.Perfect g ∧
+            OneEdge.Repair p G e f g ∧
+              OneEdge.UniqueStable p G f ∧
+                OneEdge.UniqueStable p (insert e G) g ∧
+                  OneEdge.DisjointAlts p g A ∧
+                    (SampledDA.blocking p g).card = OneEdge.jointMax n h d ∧
+                      ∀ (b : ℕ),
+                        n * d ≤ b →
+                          b ≤ OneEdge.jointMax n h d →
+                            ∃ p',
+                              OneEdge.SameRanks p p' (insert e G) ∧
+                                OneEdge.SameSteps p p' (insert e G) ∧
+                                  OneEdge.Repair p' G e f g ∧
+                                    OneEdge.UniqueStable p' G f ∧
+                                      OneEdge.UniqueStable p' (insert e G) g ∧
+                                        OneEdge.DisjointAlts p' g A ∧ (SampledDA.blocking p' g).card = b
+OneEdge.joint_iff {n d h b : ℕ} (hd : 1 ≤ d) :
+  b ∈ OneEdge.jointScores n h d ↔ OneEdge.jointFeasible n h d ∧ n * d ≤ b ∧ b ≤ OneEdge.jointMax n h d
+OneEdge.joint_spectrum {n d h : ℕ} (hd : 1 ≤ d) (hf : OneEdge.jointFeasible n h d) :
+  OneEdge.jointScores n h d = Set.Icc (n * d) (OneEdge.jointMax n h d)
+OneEdge.joint_sharp {n d h : ℕ} (hd : 1 ≤ d) (hf : OneEdge.jointFeasible n h d) :
+  IsGreatest (OneEdge.jointScores n h d) (OneEdge.jointMax n h d)
+OneEdge.joint_peak {n d : ℕ} (hd : 1 ≤ d) (hn : 2 * d + 4 ≤ n) :
+  IsGreatest {b | ∃ h, b ∈ OneEdge.jointScores n h d} (OneEdge.jointCap n d) ∧
+    OneEdge.jointCap n d ∈ OneEdge.jointScores n (2 * n) d
+OneEdge.no_alternative_above {n : ℕ} {p : OneEdge.Profile n} {G : OneEdge.Graph n} {e : OneEdge.Pair n}
+  {f g : OneEdge.Assignment n} (r : OneEdge.Repair p G e f g) (hg : OneEdge.Perfect g)
+  (h : OneEdge.jointCap n 1 < (SampledDA.blocking p g).card) : OneEdge.alternatives p g = ∅
+OneEdge.hundred_frontier :
+  IsGreatest {b | ∃ h, b ∈ OneEdge.jointScores 100 h 1} 9510 ∧
+    IsGreatest {b | ∃ h, b ∈ OneEdge.jointScores 100 h 2} 9417 ∧
+      IsGreatest {b | ∃ h, b ∈ OneEdge.jointScores 100 h 48} 7301 ∧ OneEdge.jointScores 100 200 1 = Set.Icc 100 9510
+OneEdge.hundred_incompatible {p : OneEdge.Profile 100} {G : OneEdge.Graph 100} {e : OneEdge.Pair 100}
+  {f g : OneEdge.Assignment 100} (r : OneEdge.Repair p G e f g) (hg : OneEdge.Perfect g)
+  (h : 9510 < (SampledDA.blocking p g).card) : OneEdge.alternatives p g = ∅
+SampledDA.S03_proof: [propext, Classical.choice, Quot.sound]
+OneEdge.unused_keeps: [propext, Classical.choice, Quot.sound]
+OneEdge.Repair.measured: [propext, Classical.choice, Quot.sound]
+OneEdge.Repair.upper: [propext, Classical.choice, Quot.sound]
+OneEdge.choose_budget: [propext, Classical.choice, Quot.sound]
+OneEdge.force_cycle: [propext, Classical.choice, Quot.sound]
+OneEdge.attain: [propext, Classical.choice, Quot.sound]
+OneEdge.feasible_iff: [propext, Classical.choice, Quot.sound]
+OneEdge.sharp: [propext, Classical.choice, Quot.sound]
+OneEdge.sharp_overall: [propext, Classical.choice, Quot.sound]
+OneEdge.select_blockers: [propext, Classical.choice, Quot.sound]
+OneEdge.shared_trace: [propext, Classical.choice, Quot.sound]
+OneEdge.spectrum: [propext, Classical.choice, Quot.sound]
+OneEdge.hundred: [propext, Classical.choice, Quot.sound]
+OneEdge.hundred_scores: [propext, Classical.choice, Quot.sound]
+OneEdge.alternative_iff: [propext, Classical.choice, Quot.sound]
+OneEdge.Repair.none_before: [propext, Classical.choice, Quot.sound]
+OneEdge.perfect_missing_bound: [propext, Classical.choice, Quot.sound]
+OneEdge.degree_bound: [propext, Classical.choice, Quot.sound]
+OneEdge.saturation: [propext, Classical.choice, Quot.sound]
+OneEdge.force_hidden: [propext, Classical.choice, Quot.sound]
+OneEdge.hidden_repair: [propext, Classical.choice, Quot.sound]
+OneEdge.Squares.distinct: [propext, Classical.choice, Quot.sound]
+OneEdge.Squares.many: [propext, Classical.choice, Quot.sound]
+OneEdge.degree_sharp: [propext, Classical.choice, Quot.sound]
+OneEdge.disjoint_bound: [propext, Classical.choice, Quot.sound]
+OneEdge.Shifts.disjoint: [propext, Classical.choice, Quot.sound]
+OneEdge.disjoint_sharp: [propext, Classical.choice, Quot.sound]
+OneEdge.hundred_unanimous: [propext, Classical.choice, Quot.sound]
+OneEdge.hundred_disjoint: [propext, Classical.choice, Quot.sound]
+OneEdge.Frontier.layers_exist: [propext, Classical.choice, Quot.sound]
+OneEdge.Frontier.eligible_card: [propext, Classical.choice, Quot.sound]
+OneEdge.Frontier.choose_graph: [propext, Classical.choice, Quot.sound]
+OneEdge.Frontier.force_layers: [propext, Classical.choice, Quot.sound]
+OneEdge.joint_bound: [propext, Classical.choice, Quot.sound]
+OneEdge.joint_shared: [propext, Classical.choice, Quot.sound]
+OneEdge.joint_iff: [propext, Classical.choice, Quot.sound]
+OneEdge.joint_spectrum: [propext, Classical.choice, Quot.sound]
+OneEdge.joint_sharp: [propext, Classical.choice, Quot.sound]
+OneEdge.joint_peak: [propext, Classical.choice, Quot.sound]
+OneEdge.no_alternative_above: [propext, Classical.choice, Quot.sound]
+OneEdge.hundred_frontier: [propext, Classical.choice, Quot.sound]
+OneEdge.hundred_incompatible: [propext, Classical.choice, Quot.sound]

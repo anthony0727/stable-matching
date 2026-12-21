@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+.DS_Store
+
+# Intermediate files from typesetting the manuscripts
+*.aux
+*.fls
+*.fdb_latexmk
+*.log
+*.out
+*.synctex.gz
+*.xdv
+preprints/*/build/main.pdf
+
+# Lake build output and dependency checkouts
+/lean/.lake/

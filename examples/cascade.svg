@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1000" height="388" viewBox="0 0 1000 388" role="img" aria-labelledby="title desc">
+  <title id="title">One blocking pair becomes 200 blocking pairs</title>
+  <desc id="desc">Both panels show the same 200 people. A line means both endpoints
+    would rather be together. Before, only the amber pair blocks. After they are matched,
+    every person has two blocking partners. The 50 resulting squares each allow either
+    two horizontal or two vertical matches, giving two to the fiftieth alternatives.</desc>
+  <defs>
+    <!-- A square has two proposers on opposite corners, and two receivers. -->
+    <g id="dots">
+      <circle cx="-9" cy="-9" r="3.6"/><circle cx="9" cy="-9" r="3.6"/>
+      <circle cx="-9" cy="9" r="3.6"/><circle cx="9" cy="9" r="3.6"/>
+    </g>
+    <g id="five">
+      <use xlink:href="#dots"/><use xlink:href="#dots" x="40"/>
+      <use xlink:href="#dots" x="80"/><use xlink:href="#dots" x="120"/>
+      <use xlink:href="#dots" x="160"/>
+    </g>
+    <g id="ten"><use xlink:href="#five"/><use xlink:href="#five" x="200"/></g>
+    <g id="people">
+      <use xlink:href="#ten"/><use xlink:href="#ten" y="40"/>
+      <use xlink:href="#ten" y="80"/><use xlink:href="#ten" y="120"/>
+      <use xlink:href="#ten" y="160"/>
+    </g>
+    <rect id="square" x="-9" y="-9" width="18" height="18" fill="none"
+          stroke="#48d7bd" stroke-width="3"/>
+    <g id="five-squares">
+      <use xlink:href="#square"/><use xlink:href="#square" x="40"/>
+      <use xlink:href="#square" x="80"/><use xlink:href="#square" x="120"/>
+      <use xlink:href="#square" x="160"/>
+    </g>
+    <g id="ten-squares">
+      <use xlink:href="#five-squares"/><use xlink:href="#five-squares" x="200"/>
+    </g>
+    <g id="pair" fill="#ffc269">
+      <circle cx="169" cy="89" r="5.2"/><circle cx="191" cy="89" r="5.2"/>
+    </g>
+    <path id="arrow" d="M-27 0H27M15 -12L27 0L15 12" fill="none" stroke="#9fb1c9"
+          stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <rect width="1000" height="388" rx="18" fill="#101d30"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle" font-weight="bold">
+    <g font-size="16" letter-spacing="3" fill="#acbfd6">
+      <text x="241" y="34">BEFORE</text>
+      <text x="759" y="34">AFTER</text>
+    </g>
+    <g font-size="34">
+      <text x="241" y="75" fill="#ffc269">1 blocking pair</text>
+      <text x="759" y="75" fill="#73efd8">200 blocking pairs</text>
+    </g>
+  </g>
+  <g transform="translate(61 113)">
+    <use xlink:href="#people" fill="#7187a4"/>
+    <rect x="159" y="79" width="42" height="20" rx="10" fill="#ffc269" opacity=".16"/>
+    <path d="M169 89H191" stroke="#ffc269" stroke-width="4"/>
+    <use xlink:href="#pair"/>
+  </g>
+  <use xlink:href="#arrow" transform="translate(500 193)"/>
+  <g transform="translate(579 113)">
+    <use xlink:href="#ten-squares"/><use xlink:href="#ten-squares" y="40"/>
+    <use xlink:href="#ten-squares" y="80"/><use xlink:href="#ten-squares" y="120"/>
+    <use xlink:href="#ten-squares" y="160"/>
+    <use xlink:href="#people" fill="#aff5e4"/>
+    <use xlink:href="#pair"/>
+  </g>
+  <path d="M42 312H958" stroke="#344459" stroke-width="1.5"/>
+  <g font-family="Arial, Helvetica, sans-serif" font-size="25" fill="#f3f7ff">
+    <text x="59" y="359">Choose</text>
+    <g transform="translate(183 350) scale(1.35)" fill="#aff5e4">
+      <path d="M-9 -9H9M-9 9H9" stroke="#48d7bd" stroke-width="3"/>
+      <use xlink:href="#dots"/>
+    </g>
+    <text x="218" y="359">or</text>
+    <g transform="translate(275 350) scale(1.35)" fill="#aff5e4">
+      <path d="M-9 -9V9M9 -9V9" stroke="#48d7bd" stroke-width="3"/>
+      <use xlink:href="#dots"/>
+    </g>
+    <text x="310" y="359">in each of 50 squares</text>
+    <use xlink:href="#arrow" transform="translate(618 350) scale(.8)"/>
+    <g fill="#73efd8" font-weight="bold">
+      <text x="686" y="362" font-size="36">2</text>
+      <text x="707" y="347" font-size="21">50</text>
+      <text x="746" y="360" font-size="29">matchings</text>
+    </g>
+  </g>
+</svg>

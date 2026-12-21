@@ -1,0 +1,14 @@
+name = "one_edge"
+version = "0.1.0"
+defaultTargets = ["OneEdge"]
+
+[leanOptions]
+warningAsError = true
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.37.0-rc1"
+
+[[lean_lib]]
+name = "OneEdge"

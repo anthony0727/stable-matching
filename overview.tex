@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=0.96in,vmargin=0.72in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype,xcolor}
+\definecolor{ink}{RGB}{19,76,121}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Stable matching after one edge insertion: overview},pdfauthor={Anthony W. Jung}}
+\newcommand{\repo}{https://github.com/anthony0727/stable-matching-one-edge}
+\newcommand{\mainpaper}{\repo/blob/main/preprints/One-more-pair-December-21-2026/paper.pdf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\pagestyle{empty}
+\begin{document}
+\begin{center}
+{\Large\bfseries One more pair\par}
+Stable matching after one edge insertion\par
+\small \href{\repo}{Anthony W. Jung} \enspace$\cdot$\enspace December 21, 2026
+\enspace$\cdot$\enspace \href{\repo/blob/main/CONTENTS.md}{Manuscript map}
+\end{center}
+
+\textbf{Only one pair would rather be together.} Admit that pair and rerun
+deferred acceptance without changing anyone's rankings. They get each other.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{100 people per side} & \textbf{Before} & \textbf{After}\\
+\midrule
+Allowed pairs & 9,799 & 9,800\\
+Blocking pairs in the full market & 1 & 200\\
+\textbf{Stable matchings all 200 prefer} & \textbf{0} &
+\textcolor{ink}{\textbf{1,125,899,906,842,624}}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+All 200 people, including those two, strictly prefer \emph{each} of the
+$2^{50}$ alternatives to the new outcome. The alternatives were stable
+in the full market all along.
+
+
+\medskip\textbf{Why $2^{50}$?}
+A pair \emph{blocks} if both prefer each other to their current partners.
+Here all 200 forbidden pairs block. They form 50 separate squares, each
+joining two proposers to two receivers. Match each square straight or
+crossed. Every combination works. These are full-market comparisons,
+not feasible assignments under the restriction.
+
+\subsection*{Would more blocking pairs help?}
+In a different market one blocker can become 9,702, the most possible
+with everyone still matched. Yet \textbf{at 9,702 there is no stable
+assignment everyone prefers}. Even one such alternative costs 192
+potential blockers.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lr@{}}
+\toprule
+\textbf{Required unanimous alternatives} & \textbf{Maximum blockers}\\
+\midrule
+No requirement & 9,702\\
+At least one & \textcolor{ink}{\textbf{9,510}}\\
+At least two with no couple in common & 9,417\\
+At least 48, pairwise sharing no couple & 7,301\\
+\bottomrule
+\end{tabular*}
+\end{center}
+All four maxima are attainable with 200 allowed pairs after insertion,
+not the 9,800 above. The opening example has $2^{50}$ alternatives,
+but no three of them can avoid reusing a couple.
+
+\medskip\textbf{\href{\mainpaper}{Theorem 1.\enspace The exact trade-off.}}
+With $n$ per side, both outcomes perfect, $h$ allowed pairs after insertion
+and at least $d\ge1$ pairwise edge-disjoint unanimous alternatives, the
+possible full-market blocker counts $b$ are exactly
+\[
+ n\ge 2d+4,\quad 2n\le h\le n^2-nd,\quad
+ nd\le b\le\min\{n^2-h,(n-1)^2-(d+2)(n-d-2)\}.
+\]
+For fixed $n,h,d$, every integer in the interval is attained with the same
+allowed lists, the same outcomes and the same $d$ designated alternatives.
+Only the positions of forbidden partners vary between instances.
+
+\medskip\hrule\smallskip
+{\small AI-assisted research preprint.\quad
+\href{\mainpaper}{Paper}\enspace$\cdot$\enspace
+\href{\repo/blob/main/FRONTIER.md}{Worked proof}\enspace$\cdot$\enspace
+\href{\repo/tree/main/lean}{Lean 4 proofs}\enspace$\cdot$\enspace
+\href{\repo}{Code and demo}}
+\end{document}

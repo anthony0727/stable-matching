@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the combined research preprint for the results and accompanying Lean proofs."
+title: "One more pair: Lean proofs and replication files"
+type: software
+authors:
+  - family-names: Jung
+    given-names: Anthony W.
+date-released: "2026-12-21"
+repository-code: "https://github.com/anthony0727/stable-matching-one-edge"
+preferred-citation:
+  type: unpublished
+  authors:
+    - family-names: Jung
+      given-names: Anthony W.
+  title: "One more pair: Blocking pairs versus unanimous improvements in stable matching"
+  year: 2026
+  month: 12
+  notes: "Research preprint, December 21"
+  url: "https://github.com/anthony0727/stable-matching-one-edge/tree/main/preprints/One-more-pair-December-21-2026"

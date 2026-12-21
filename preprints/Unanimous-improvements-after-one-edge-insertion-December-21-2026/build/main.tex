@@ -1,0 +1,220 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,margin=1.15in]{geometry}
+\usepackage{amssymb,booktabs,microtype,xcolor}
+\definecolor{ink}{RGB}{19,76,121}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Unanimous improvements after one edge insertion},pdfauthor={Anthony W. Jung}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\repo}{https://github.com/anthony0727/stable-matching-one-edge}
+\raggedbottom
+\title[Unanimous improvements after one edge insertion]{Unanimous improvements after one edge insertion}
+\author{Anthony W. Jung}
+\date{December 21, 2026}
+\thanks{AI-assisted preprint.
+\href{\repo/tree/main/lean}{Lean 4 proofs of both theorems},
+\href{\repo/blob/main/lean/OneEdge.lean}{the $2^{50}$ example}
+and \href{\repo}{source files}.}
+\begin{document}
+\begin{abstract}
+Admitting a single blocking pair can make $2^{n/2}$ full-market stable
+matchings strictly preferable to the new outcome for every participant.
+This is sharp when each person has at most two forbidden partners and
+is attained for every multiple of four $n\ge 12$ per side. Both restricted
+markets have unique perfect stable matchings. If the alternatives must
+be pairwise edge-disjoint, the maximum over all graphs is
+$\max\{0,\lfloor n/2\rfloor-2\}$.
+\end{abstract}
+\maketitle
+
+\section{Can everyone switch at once?}
+
+Only one pair would rather be together. Admit that pair and rerun
+deferred acceptance with the same rankings. They get each other.
+\begin{center}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{0.96\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+\textbf{100 people per side} & \textbf{Before} & \textbf{After}\\
+\midrule
+Allowed pairs & 9,799 & 9,800\\
+Blocking pairs in the full market & 1 & 200\\
+\textbf{Stable matchings all 200 prefer} & \textbf{0} &
+\textcolor{ink}{\textbf{1,125,899,906,842,624}}\\
+\bottomrule
+\end{tabular*}
+\end{center}
+All 200 people, including those two, now strictly prefer each of $2^{50}$
+other matchings to the new outcome. These alternatives were stable in the
+full market all along. What changed is the outcome they are compared with.
+
+Let $n\ge 2$ proposers and $n$ receivers strictly rank everyone on the
+other side above being single. The lists stay fixed. A pair \emph{blocks}
+a matching if each endpoint prefers the other to the assigned partner.
+A stable matching on a graph uses its edges and has no blocking edge
+in that graph. Suppose proposer-side deferred acceptance on $G$ returns
+a perfect matching $M$ with one blocking pair $e$ in the full market.
+Run it again on $H=G\cup\{e\}$, obtaining a perfect matching $N$.
+
+A \emph{unanimous alternative} is a matching stable in the full market
+that every participant strictly prefers to $N$. Each of its pairs must
+block $N$ and hence lie outside $H$. In particular these alternatives
+are \emph{not} feasible on $H$. None can be unanimously preferred to
+$M$, since that would require $n$ blockers of $M$.
+
+\begin{theorem}\label{thm:two}
+If each participant has at most two forbidden partners on $H$, the
+number of unanimous alternatives is at most $2^{\lfloor n/2\rfloor}$.
+For $4\mid n$ and $n\ge 12$ equality is possible with unique stable
+matchings on both graphs and $e\in N$.
+\end{theorem}
+
+\begin{proof}[Upper bound]
+The graph of forbidden pairs consists of paths, isolated vertices and
+even cycles. A path has at most one perfect matching, an isolated vertex
+has none, and a cycle has two. Each cycle uses at least two proposers.
+The bound follows even without requiring full-market stability.
+\end{proof}
+
+\section{Making all the choices unanimous}
+
+The product of independent two-by-two markets is a standard source of
+exponentially many stable matchings \cite[Section~1.1]{KOW}. We arrange
+for all their choices to become unanimous improvements after the same
+single insertion. First we describe how to force the two restricted
+outcomes, then how to place the forbidden pairs.
+
+\subsection*{The two restricted outcomes}
+Number both sides from 0 to $n-1$. Split the indices into consecutive
+groups $A=\{0,\ldots,m-1\}$ and $C=\{m,\ldots,n-1\}$ with
+$m=\lfloor n/2\rfloor$. Use
+\[
+ M(i)=i,\qquad N(i)=i+1\pmod n,\qquad e=(m-1,m).
+\]
+Call the proposers in $A$ and receivers in $C$ winners. Call the rest
+losers. Each pair of $M$ has one winner. In $N$, the boundary pair $e$
+has two winners, the wraparound pair has two losers and every other
+pair has one of each.
+
+Let $D$ be any set of pairs within the two groups, disjoint from
+$M\cup N$. Forbid exactly $D$ on $H$; remove $e$ as well on $G$.
+Rank partners by the table below, from best to worst. The order within
+$D$ will matter only in the full market. Break any remaining ties in
+increasing order of index.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Participant & First & Second & Third & Last\\
+\midrule
+Winner & $D$ & $N$ & $M$ & all others\\
+Loser  & $M$ & $D$ & $N$ & all others\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On $G$, the diagonal pairs at $m-1$ and $m$ are mutual first choices
+among allowed pairs. Removing them forces diagonal pairs in decreasing
+order on $A$ and increasing order on $C$. Thus $M$ is forced. All pairs
+in $D$ have a loser who prefers $M$, as does every pair in $N$ except
+$e$. Only $e$ blocks $M$.
+
+On $H$, $e$ is a mutual first choice. Its removal forces the shift
+edges, moving left from $m-1$ and right from $m$ until only $(n-1,0)$
+remains. Thus $N$ is forced. A mutual first choice must occur in any
+stable matching, even a partial one. Consequently both outcomes are
+unique. Every pair in $D$ now blocks.
+
+\subsection*{Two options per person}
+Suppose $4\mid n$ and $n\ge 12$. In each group partition the indices
+into consecutive pairs. Join each pair of proposers to both receivers
+of the preceding pair of indices, wrapping within the group. These
+four edges form a square. There are at least three index pairs per
+group, so the resulting set $D$ misses both $M$ and $N$.
+
+In a square the \emph{straight} matching preserves order and the
+\emph{crossed} matching reverses it. Winners rank the straight option
+above the crossed one; losers use the reverse order. All proposers
+of a square are on the same side of this preference split, and both
+receivers are on the other. Either choice leaves one side with its
+preferred option. Thus the unused edges of the square cannot block.
+
+Choose either matching independently in each square. No pair of $M$
+blocks, since its winner prefers either forbidden option to $M$.
+Everyone prefers either option to $N$ and to all remaining pairs.
+So all $2^{n/2}$ choices are stable in the full market and unanimously
+preferred to $N$. This proves Theorem~\ref{thm:two}.
+
+\subsection*{Example}
+For $n=12$ the added pair is $(5,6)$. The six squares are given by
+the following columns. Each entry names two indices.
+\begin{center}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Proposers & $0,1$ & $2,3$ & $4,5$ & $6,7$ & $8,9$ & $10,11$\\
+Receivers & $4,5$ & $0,1$ & $2,3$ & $10,11$ & $6,7$ & $8,9$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For instance proposer 0 ranks receivers $4,5,1,0$ first, in that order.
+Receiver 4 ranks proposers $4,1,0,3$ first. Receiver 4 prefers the
+old partner 4 to proposer 0, but prefers proposer 0 to the new partner 3.
+Thus $(0,4)$ starts to block. The same happens to all 24 forbidden pairs,
+giving $2^6=64$ unanimous alternatives.
+
+\section{How many alternatives can share no pair?}
+
+Two different choices in the construction above may have many pairs in
+common. We now remove the restriction on the number of forbidden pairs.
+
+\begin{theorem}
+Over all such markets with $M,N$ perfect, the largest family of pairwise
+edge-disjoint unanimous alternatives has size
+$\max\{0,\lfloor n/2\rfloor-2\}$.
+\end{theorem}
+
+\begin{proof}
+Suppose at least one alternative exists. Call participants winners or
+losers according as they strictly prefer $N$ or $M$. Let $q$ be the
+number of unchanged pairs. Every broken old pair contains a winner,
+or it would block $N$ on $H$. Thus at least $(n-q)+2q=n+q$ participants
+are not losers. Each pair of any alternative must contain a loser,
+since otherwise it would also block $M$ and would have to equal $e$,
+which is allowed. So there are at least $n$ losers. We conclude that
+$q=0$, every old pair contains one winner, and every pair of any
+alternative also contains one winner.
+
+The new edge is used: if not, its proposer retains the old partner
+by the unused-edge lemma in \cite[Lemma~2]{bound}, contradicting $q=0$.
+Relabel $M$ as the identity. Group indices according to which side wins
+in their old pair. Both groups occur since the two endpoints of $e$ win.
+An alternative stays within groups: a crossing would join two winners
+or two losers. Neither group can be a singleton since no old pair can
+occur in an alternative.
+
+The only edge of $N$ joining two winners is $e$; any other would block
+$M$. Such crossings all run in the same direction. As $N$ is a
+permutation, exactly one edge also crosses in the reverse direction.
+In the smaller group of size $s\ge 2$, some proposer therefore has two
+distinct partners within the group in $M$ and $N$. Neither is available
+for an alternative. Pairwise disjointness leaves at most
+$s-2\le\lfloor n/2\rfloor-2$ possibilities.
+
+For $n\ge 6$ use the same two groups and forced shift as in Section~2.
+Within each group forbid the backward cyclic shifts by
+$1,\ldots,d$, with $d=\lfloor n/2\rfloor-2$. These shifts avoid both
+$M$ and $N$. Winners rank smaller shifts first and losers rank larger
+shifts first. Each fixed shift across both groups gives a perfect
+matching. A different shift cannot block because its endpoints rank
+the shifts oppositely. Old pairs, new pairs and all remaining pairs
+are excluded as before. The $d$ alternatives are pairwise disjoint.
+For $n<6$ the upper bound already precludes any alternative.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{KOW} A. R. Karlin, S. Oveis Gharan and R. Weber,
+\href{https://homes.cs.washington.edu/~rtweber2/StableMatchingSTOC.pdf}{A simply exponential upper bound on the maximum number of stable matchings},
+\emph{Proc. 50th ACM Symposium on Theory of Computing}, 2018.
+\bibitem{bound} Anthony W. Jung,
+\href{\repo/blob/main/preprints/Blocking-pairs-after-one-edge-insertion-December-21-2026/paper.pdf}{Blocking pairs after one edge insertion},
+companion preprint, December 21, 2026.
+\end{thebibliography}
+\end{document}

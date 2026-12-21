@@ -1,0 +1,18 @@
+Both JSON examples replayed, including the unused added pair.
+1,122 extremal witnesses verified for every feasible budget at n=2..12.
+3x3 exhaustive census: DA agrees with brute force; all maxima and counts match.
+Unused added pair: 740 cases with M and e fixed by relabeling.
+n=12: 24 blockers, 64 stable unanimous alternatives.
+n=16: 32 blockers, 256 stable unanimous alternatives.
+n=20: 40 blockers, 1,024 stable unanimous alternatives.
+n=40: 80 blockers, 1,048,576 stable unanimous alternatives.
+n=80: 160 blockers, 1,099,511,627,776 stable unanimous alternatives.
+n=100: 200 blockers, 1,125,899,906,842,624 stable unanimous alternatives.
+Edge-disjoint constructions verified for n=6..20 and n=100 (48 alternatives).
+Joint frontier: 8,985 witnesses, every feasible (n,h,d,b) at n=6..10.
+n=100, d=1: peak 9,510 attained.
+n=100, d=2: peak 9,417 attained.
+n=100, d=48: peak 7,301 attained.
+Prior-art comparison verified for n=2..20, 50 and 100.
+n=4: all 64 choices of optional blockers verified for each loss case.
+PASS

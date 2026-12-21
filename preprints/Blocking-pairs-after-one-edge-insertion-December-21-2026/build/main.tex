@@ -1,0 +1,300 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage{amssymb,booktabs,microtype,xcolor}
+\definecolor{ink}{RGB}{19,76,121}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={Blocking pairs after one edge insertion},pdfauthor={Anthony W. Jung}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\repo}{https://github.com/anthony0727/stable-matching-one-edge}
+\raggedbottom
+\title[Blocking pairs after one edge insertion]{Blocking pairs after one edge insertion}
+\author{Anthony W. Jung}
+\date{December 21, 2026}
+\thanks{AI-assisted preprint.
+\href{\repo/tree/main/lean}{Lean 4 proofs of Theorem~1, Lemma~2 and Corollary~3}
+and \href{\repo}{source files}.}
+\begin{document}
+\begin{abstract}
+Suppose a perfect matching returned by deferred acceptance on a bipartite
+graph has just one blocking pair in the full market. We add that
+pair to the graph and run deferred acceptance again. With $n$ participants
+on each side, the second matching has at most \mbox{$(n-1)(n-2)$}
+blocking pairs if it is perfect, and one more otherwise. Both bounds are sharp.
+We determine the exact maximum for each possible number of allowed pairs.
+A single choice of allowed lists realizes every count from the number
+of lost matches to the maximum, with a unique stable matching on each graph.
+\end{abstract}
+\maketitle
+
+\section{The question}
+
+Suppose that 100 proposers and 100 receivers are matched. Only one pair
+would prefer to leave their partners for each other. They are not allowed
+to match. If we let them match and recompute the assignment, how many
+pairs will now want to do the same?
+
+With 200 pairs allowed after the change, 9,800 pairs remain forbidden.
+The answer can be 9,702, but not 9,703 if everyone remains matched.
+In fact, two instances can have the same allowed lists, the same
+sequence of proposals and the same two matchings, yet leave zero and
+9,702 blocking pairs respectively. Section~\ref{sec:comparison}
+gives these instances.
+
+One blocker can already put an assignment at distance $n$ from stability
+\cite[Proposition~2.1(b)]{GNOR}. Adding one edge can also change every
+partner \cite[Example~6]{GH}. Here we count neither moves nor broken
+couples. We count pairs that block \emph{after} admitting the sole blocker.
+
+\subsection*{Model}
+There are $n\ge 2$ proposers and $n$ receivers. Each strictly ranks
+everyone on the other side above being single. A pair \emph{blocks} a
+matching if each endpoint prefers the other to its current assignment.
+Write $B(X)$ for the number of blocking pairs of $X$ among all $n^2$ pairs.
+A matching is \emph{stable on a graph} if it uses only edges of the graph
+and no edge of the graph blocks it.
+
+Let $M$ be the outcome of proposer-side deferred acceptance on $G$.
+Assume $M$ is perfect and has a single blocking pair $e$ in the full market.
+Thus $e\notin G$. Put $H=G\cup\{e\}$ and let $N$ be the outcome of
+deferred acceptance on $H$ from scratch with the same proposing side.
+Set
+\[
+ h=|H|,\qquad L=n-|N|,\qquad T=\min\{n,h-n+L\}.
+\]
+
+\begin{theorem}\label{thm:bound}
+The feasible parameters are $L\in\{0,1\}$ and $n+2-L\le h\le n^2-L$.
+For each such triple $(n,h,L)$,
+\begin{equation}\label{eq:bound}
+ \max B(N)=\min\bigl\{n^2-h,\ (n-3)T+2+L\bigr\}.
+\end{equation}
+The maximum is unchanged if each graph must have a unique stable
+matching. Maximizing also over $h$ gives $(n-1)(n-2)+L$, attained at
+$h=2n-L$.
+\end{theorem}
+
+\section{Which pairs cannot block?}
+
+The two terms in \eqref{eq:bound} have different sources. Stability
+excludes all $h$ allowed pairs. The second exclusion uses both outcomes:
+a new blocker must include someone whose assignment got worse.
+Otherwise the same pair would have blocked $M$, and its only blocker
+is now allowed.
+
+\subsection*{Deferred acceptance}
+We recall the facts needed from Gale and Shapley \cite{GS}.
+A free proposer applies to the best untried allowed receiver. A receiver
+keeps the best proposal so far and rejects the others. Stop when no free
+proposer can apply. No proposal repeats. Any allowed receiver a proposer
+prefers to the final outcome has rejected that proposer and only trades
+up. This proves stability.
+
+The outcome is also best for every proposer among stable matchings on
+the graph. Otherwise consider the first rejection of a pair belonging
+to some stable matching $S$. At that moment the receiver prefers the
+proposer being held to the partner in $S$. The held proposer also
+prefers this receiver to the assignment in $S$: a better partner in $S$
+would already have rejected this proposer. This contradicts stability
+of $S$. In particular, proposal order does not affect the outcome.
+
+\subsection*{Counting gains}
+Call a person a winner if they prefer $N$ to $M$ and a loser if they
+prefer $M$ to $N$. Write $q=|M\cap N|$, $t=n-q$, and let $a,b$ count
+winning proposers and receivers, respectively. A broken pair of $M$
+contains a winner, or it would block $N$ on $H$. This is the gain count
+of \cite[Proposition~6]{GH}. On the other hand, every new pair except
+possibly $e$ contains at most one winner, or it would block $M$. Singles
+cannot win. Thus
+\begin{equation}\label{eq:gains}
+ t\le a+b\le t-L+\ind_{\{e\in N\}}.
+\end{equation}
+In particular $L\le 1$. Also $n+t-L=|M\cup N|\le h$, so $t\le T$.
+As $e$ blocks $M$, the outcome changes. Two different perfect matchings
+differ in at least two old pairs. If $L=1$, the two singles cannot be
+allowed to match. Together with $|G|\ge n$ these observations give all
+the necessary parameter restrictions.
+
+For $n=2$ and $h=3$, the old graph consists of the two matched edges.
+The new pair must match, leaving the other two people single; they
+are the only blocker. For $h=4$ the graph is complete and the count
+is zero. The construction in Section~\ref{sec:construction} covers
+both cases. Assume $n\ge 3$ for the upper bound below.
+
+\subsection*{When the new pair matches}
+In this case $a,b\ge 1$. Write $k=a+b-t$. By \eqref{eq:gains},
+$0\le k\le 1-L$, and exactly $k$ broken pairs of $M$ have two winners.
+Exclude both $M\cup N$ and all $(a+q)(b+q)$ pairs of nonlosers.
+The overlap consists of the $q$ unchanged pairs, the $k$ old pairs
+with two winners and $e$. Since $(a-1)(b-1)\ge 0$,
+\[
+ (a+q)(b+q)\ge (q+1)(n+k-1).
+\]
+Inclusion and exclusion now give
+\begin{align*}
+ B(N)&\le n^2-(2n-q-L)-(a+q)(b+q)+q+k+1\\
+      &\le (n-1)(n-2)+L-q(n+k-3)\\
+      &\le (n-3)t+2+L\le (n-3)T+2+L.
+\end{align*}
+For $L=q=0$ everyone switches partners. Even when only
+$M\cup N$ is allowed, at least $n-2$ of the forbidden pairs join
+nonlosers. This accounts for the gap of 98 in our opening example.
+
+\subsection*{When the new pair does not match}
+Now $N$ is stable on $G$. By proposer optimality on $G$, every changed
+proposer loses. Every changed receiver therefore wins, and
+\eqref{eq:gains} gives $L=0$. We need one more restriction.
+
+\begin{lemma}\label{lem:unused}
+If $e\notin N$, the proposer $p$ of $e$ keeps the old partner $r$.
+\end{lemma}
+\begin{proof}
+Delete from $H$ each edge that its receiver ranks below the partner
+in $M$. Receivers weakly improved, so $N$ remains perfect and stable
+on this smaller graph. Deferred acceptance on it produces a perfect
+matching by proposer optimality relative to $N$. This matching is
+stable on $H$ too: each receiver prefers the retained partner to
+every deleted option.
+
+On the smaller graph every proposer ranks the old partner first,
+except that $p$ ranks the new option first and $r$ second. Indeed,
+any other retained option above an old partner would be a second
+blocker of $M$. First let every proposer but $p$ propose once, then
+let $p$ propose. Only $r$ was vacant. If another proposer fills that
+vacancy, the algorithm stops with $p$ on the new edge. If $p$ is
+displaced first, let $p$ take $r$ immediately. Thus some stable
+matching on $H$ gives $p$ at least the old partner. Proposer optimality
+on $H$ rules out a loss in $N$, and optimality on $G$ rules out a gain.
+\end{proof}
+
+Hence $t\le n-1$. The unused edge occupies a place outside $M\cup N$,
+so $t+1\le T$. A blocker must involve one of the $t$ changed proposers,
+each of whom has at most $n-2$ options outside $M\cup N$. Therefore
+\[
+ B(N)\le t(n-2)\le(n-3)(t+1)+2\le(n-3)T+2.
+\]
+In both cases $B(N)\le n^2-h$ by stability on $H$. This proves the
+upper bound.
+
+\section{Attainment at every budget}\label{sec:construction}
+
+Index both sides by $0,\ldots,n-1$. For an admissible $(n,h,L)$ put
+$t=T$, so $2\le t\le n$. Take $M$ to be the identity. In $N$ shift the
+first $t$ indices forward cyclically by one, keeping the rest fixed.
+If $L=1$, omit $(t-1,0)$, leaving both endpoints single. Let $e=(0,1)$.
+The union $M\cup N$ has at most $h$ edges.
+
+\subsection*{The forbidden pairs}
+Designate proposer 0 and receivers $1,\ldots,t-1$ as winners, and
+proposers $1,\ldots,t-1$ and receiver 0 as losers. Mark the edges
+outside $M\cup N$ incident to a loser. Count first the edges incident
+to losing proposers, then those from unchanged proposers to receiver 0.
+The number marked is
+\[
+ (t-1)(n-2)+L+(n-t)=(n-3)t+2+L.
+\]
+Forbid $n^2-h$ edges outside the union, taking marked edges first.
+If $L=1$, take $(t-1,0)$ first of all. Let $D$ consist of the marked
+edges actually forbidden. Let $H$ contain the remaining allowed edges,
+and put $G=H\setminus\{e\}$.
+
+\subsection*{The preferences}
+Use these tiers from best to worst. Each entry means the incident
+partners in the indicated set, in any fixed strict order. Skip absent
+partners and repetitions.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Participant & First & Second & Third & Last\\
+\midrule
+Winner or unchanged & $D$ & $N$ & $M$ & all others\\
+Loser & $M$ & $D$ & $N$ & all others\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+On $G$, $(0,0)$ is a mutual first choice among allowed pairs. Removing
+it forces $(1,1)$, then $(2,2)$, and so on. Unchanged pairs are forced
+as well. Every edge of $D$ has a loser who prefers $M$. So does every
+changed edge of $N$ except $e$, whose two endpoints both prefer one
+another. Thus $e$ alone blocks $M$.
+
+On $H$, the pairs $(i,i+1)$ are forced in order for $0\le i\le t-2$,
+starting with $e$, followed by $(t-1,0)$ if $L=0$.
+For $L=1$ the two remaining endpoints cannot match each other.
+Mutual first choices are compulsory even in a partial stable matching,
+so both outcomes are unique. Every pair in $D$ blocks $N$. Any other
+forbidden pair joins nonlosers who prefer their assignments. Hence
+$B(N)=|D|$, as in \eqref{eq:bound}. Taking $h=2n-L$ realizes the
+maximum over $h$, completing the proof of Theorem~\ref{thm:bound}.
+
+\section{Two completions of the same allowed lists}\label{sec:comparison}
+
+For $n\ge 3$ use the rankings of \cite[Proposition~2.1(b)]{GNOR}, indexed from zero.
+Everyone ranks the opposite side in increasing order except proposer 0,
+whose list starts $0,n-1$ and continues $1,\ldots,n-2$. Let
+\[
+ M(i)=i-1\pmod n,\qquad N(i)=i,\qquad e=(0,0).
+\]
+We impose the restrictions $H=M\cup N$ and $G=H\setminus\{e\}$.
+These restrictions are not part of the cited example.
+
+In a second profile leave proposer 0 and receiver $n-1$ unchanged.
+Every other proposer puts the $M$ partner first and the $N$ partner
+last. Every other receiver puts all forbidden partners first, then
+the $N$ partner and then the $M$ partner. The orders restricted to
+$H$ are identical in the two profiles. On $G$ the pair $(1,0)$ is
+forced, then $(2,1)$ and successively the rest of $M$. On $H$ the
+pair $(0,0)$ is forced, then $(1,1)$ and the rest of $N$.
+
+In the first profile, before insertion a proposer $i>0$ would move only
+to a receiver $j<i-1$, who prefers the current proposer $j+1$ to $i$.
+Only $e$ blocks. The identity is fully stable by successive mutual
+first choices. In the second profile every proposer but 0 gets the
+first choice in $M$, so again only $e$ blocks. After insertion each
+$i>0$ blocks with all $n-2$ forbidden partners: even receiver $n-1$
+prefers $i$ to $n-1$ when $(i,n-1)$ is forbidden. For $n=100$:
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Full rankings & Old pairs broken & $B(M)$ & $B(N)$\\
+\midrule
+Rankings of \cite{GNOR} & 100 & 1 & 0\\
+Only forbidden options repositioned & 100 & 1 & 9,702\\
+\bottomrule
+\end{tabular}
+\end{center}
+The two rows are endpoints of an interval. Rankings are fixed within each instance.
+
+\begin{corollary}\label{cor:interval}
+For each feasible $(n,h,L)$, every integer from $L$ to the maximum in
+\eqref{eq:bound} occurs with the same allowed lists and the same $M,N$,
+both uniquely stable on their respective graphs. No other count occurs.
+\end{corollary}
+\begin{proof}
+Take an extremizer from Section~\ref{sec:construction}. If $L=1$,
+the two singles necessarily block. Choose any subset of the blockers
+of $N$, retaining the pair of singles if present. In both endpoints'
+lists move all forbidden options outside the subset to the bottom,
+preserving order within each group. Do this before either run.
+
+Every allowed comparison stays fixed, so the possible proposals and
+stable outcomes are unchanged. The sole blocker of $M$ is retained.
+No demoted pair blocks either outcome: at least one endpoint is matched
+and ranks the assigned partner higher. Exactly the chosen pairs block $N$.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{GS} D. Gale and L. S. Shapley,
+\href{https://doi.org/10.1080/00029890.1962.11989827}{College admissions and the stability of marriage},
+\emph{Amer. Math. Monthly} \textbf{69} (1962), 9--15.
+\bibitem{GH} H. Gersbach and H. Haller,
+\href{https://www.econstor.eu/handle/10419/123215}{Matching on bipartite graphs},
+CESifo Working Paper 5575, 2015.
+\bibitem{GNOR} Y. A. Gonczarowski, N. Nisan, R. Ostrovsky and W. Rosenbaum,
+\href{https://yannai.gonch.name/scientific/papers/2014-asm-cc-geb.pdf}{A stable marriage requires communication},
+\emph{Games Econom. Behav.} \textbf{118} (2019), 626--647.
+\end{thebibliography}
+\end{document}

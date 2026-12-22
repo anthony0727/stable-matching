@@ -4,7 +4,8 @@
 
 ## Run it
 
-Python 3.10+ with no third-party packages. After cloning, everything runs offline.
+These first-opening examples use only the Python 3.10+ standard library.
+For checks across all three papers, see [the full suite](../README.md#reproduce-the-examples).
 
 ```sh
 git clone https://github.com/anthony0727/stable-matching.git
@@ -18,7 +19,7 @@ python3 alternatives.py -n 100 --choice 1125899906842623  # last of 2^50, all cr
 python3 one_edge.py                           # 10 per side: 1 -> 72
 python3 one_edge.py -n 10 --allowed 19 --lost 1   # 1 -> 73
 python3 one_edge.py -n 4 --json               # rankings, allowed pairs, outcomes and blockers
-python3 check.py                              # run all finite checks
+python3 check.py                              # first-opening checks
 ```
 
 The default budget is $2n-L$. JSON pairs use zero-based indices
@@ -225,9 +226,12 @@ manuscripts’ Python constructions, using only the standard libraries.
 | [Cascade](https://anthony0727.github.io/stable-matching/#cascade) | [one_edge.py](../one_edge.py): rankings, both outcomes and full blocker sets for the two loss cases |
 | [Squares](https://anthony0727.github.io/stable-matching/#squares) | [alternatives.py](../alternatives.py): five selected assignments against both restricted outcomes |
 
-The [replay checks](../docs/replay.js) additionally cover every proposal
+The [player](../docs/replay.js) records proposals directly from the
+[deferred-acceptance routine](../docs/engine.js) that computes the outcome.
+The [replay checks](../tests/visuals.cjs) compare every proposal
 and held assignment in the three displayed cascades, as well as every
-layer of the disjoint alternatives for 12, 24 and 100 per side. The
-animations show particular constructions, not the whole space of markets.
+layer of the disjoint alternatives for 12, 24 and 100 per side, against
+independent Python computations. The animations show particular
+constructions, not the whole space of markets.
 
 These are comparisons of implementations, not independent theorem proofs.

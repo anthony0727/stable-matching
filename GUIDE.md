@@ -99,6 +99,10 @@ the selected assignment against all 10,000 pairs in your browser.
 
 ## Reproduce
 
+Run `python3.13 -B tests/run.py` with Node.js 22 to [check all three
+papers’ examples](README.md#reproduce-the-examples). To run the first
+paper's constructions or its formal proofs separately:
+
 ```sh
 python3 alternatives.py -n 100 --choice 1125899906842623  # all crossed
 python3 frontier.py -n 100 -d 1 --allowed 200             # 100 through 9,510

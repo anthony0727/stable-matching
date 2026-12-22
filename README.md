@@ -60,6 +60,18 @@ Admit the only blocking pair. They get each other. Yet all 200 people, including
 
 <a name="scope-and-citation"></a>
 
+## Reproduce the examples
+
+With Python 3.13 and Node.js 22, run the [offline checks](tests/run.py) from the repository root:
+
+```sh
+python3.13 -B tests/run.py
+```
+
+This compares the three papers’ saved results, enumerates full stable sets for 336 constructed pairs of profiles, and checks the [interactive studies](examples/README.md#interactive-studies) against Python. [CI](https://github.com/anthony0727/stable-matching/actions/workflows/checks.yml) also tests the [Z3 optimizer](preprints/One-hidden-comparison-December-22-2026/EXACT.md) on small cases.
+
+The [Lean proofs](lean/README.md) and [AnTT arithmetic checks](preprints/One-hidden-comparison-December-22-2026/antt/README.md) have separate build instructions.
+
 ## About
 
 AI-assisted research preprints, not peer-reviewed publications. Each linked manuscript directory includes LaTeX source and a BibTeX entry. The [prior-work comparison](RELATED.md) distinguishes known examples from the first paper’s results.

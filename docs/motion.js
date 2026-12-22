@@ -1,15 +1,13 @@
 "use strict";
-// Coordinates in CSS pixels. The same drawing primitives power previews and replays.
+// All figures use CSS pixels, with solid marks for proposers and open marks for receivers.
 const Motion = (() => {
-  const ink="#eef4ff", faint="#94a2b7", track="#273142", mint="#76f3ce";
-  const blue="#69c7ff", violet="#ba9dff", orange="#ff946b", red="#ff766f";
-  const colors=["#52c3ff","#75d7fb","#80e9de","#8ee7c4","#bec1ff",
-    "#bb9bff","#dfa3e2","#ffa0b2","#ff9473","#ff744f"];
-  const hue = (i,n) => colors[Math.round(9*i/Math.max(1,n-1))];
-  const mix = (a,b,t) => a+(b-a)*t;
-  const ease = t => (t=clamp(t,0,1), t*t*(3-2*t));
-  const tau = 2*Math.PI;
-  const at = (i,n) => (i+.5)/n;
+  const style=getComputedStyle(document.documentElement);
+  const css=key=>style.getPropertyValue("--"+key).trim();
+  const ink=css("ink"), paper=css("paper"), red=css("accent");
+  const gray=css("muted"), rule=css("line"), face=css("display");
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const ease=t=>(t=clamp(t,0,1), t*t*(3-2*t));
+  const name=(role,i)=>role+String(i).replace(/\d/g,d=>"₀₁₂₃₄₅₆₇₈₉"[d]);
 
   class Surface {
     constructor(canvas) {
@@ -26,39 +24,35 @@ const Motion = (() => {
       this.ctx.lineCap="round";
     }
     clear() { this.ctx.clearRect(0,0,this.w,this.h); }
-    label(x,y,string,color=faint,size=12,align="center",mono=true) {
+    label(x,y,string,color=gray,size=15,align="center",italic=false) {
       const c=this.ctx;
-      c.font=mono ? `${size}px ui-monospace, Menlo, monospace` : `500 ${size}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      c.font=`${italic?"italic ":""}${size}px ${face}`;
       c.fillStyle=color; c.textAlign=align; c.textBaseline="middle"; c.fillText(string,x,y);
     }
-    dot(x,y,r,color,light=false,alpha=1) {
+    dot(x,y,r,color=ink,open=false) {
       if (r<=0) return;
       const c=this.ctx;
-      c.globalAlpha=alpha;
-      if (light) {
-        const halo=c.createRadialGradient(x,y,0,x,y,r*4);
-        halo.addColorStop(0,color+"90"); halo.addColorStop(.35,color+"35");halo.addColorStop(1,color+"00");
-        c.fillStyle=halo; c.fillRect(x-4*r,y-4*r,8*r,8*r);
+      c.beginPath(); c.arc(x,y,r,0,Math.PI*2);
+      c.fillStyle=open?paper:color; c.fill();
+      if (open) {
+        c.lineWidth=Math.min(r*.55,1.6);
+        c.strokeStyle=color;c.stroke();
       }
-      c.fillStyle=color; c.beginPath(); c.arc(x,y,r,0,tau); c.fill(); c.globalAlpha=1;
     }
-    line(x1,y1,x2,y2,color=track,width=1,alpha=1) {
+    line(x1,y1,x2,y2,color=rule,width=1,alpha=1) {
       const c=this.ctx;
       c.beginPath(); c.moveTo(x1,y1); c.lineTo(x2,y2);
       c.strokeStyle=color; c.lineWidth=width; c.globalAlpha=alpha; c.stroke(); c.globalAlpha=1;
     }
-    // Smooth wires with zero slope at both terminals. Horizontal or vertical.
-    wire(x,y,X,Y,color,width,alpha,phase=null,vertical=false) {
-      const c=this.ctx;
-      c.beginPath(); c.moveTo(x,y);
-      if (vertical) c.bezierCurveTo(x,mix(y,Y,1/3),X,mix(y,Y,2/3),X,Y);
-      else c.bezierCurveTo(mix(x,X,1/3),y,mix(x,X,2/3),Y,X,Y);
-      c.lineWidth=width; c.strokeStyle=color; c.globalAlpha=alpha; c.stroke(); c.globalAlpha=1;
-      if (phase === null) return;
-      const px=mix(x,X,vertical?ease(phase):phase);
-      const py=mix(y,Y,vertical?phase:ease(phase));
-      this.dot(px,py,Math.min(3.4,width+1.1),color,true);
-      this.dot(px,py,Math.min(1.65,width*.68),ink);
+    // An over- or under-brace grouping consecutive partners.
+    brace(a,b,y,above=true) {
+      const c=this.ctx, mid=(a+b)/2, d=Math.min(5,(b-a)/5), v=above?-d:d;
+      c.beginPath();c.moveTo(a,y);
+      c.quadraticCurveTo(a,y+v,a+d,y+v);c.lineTo(mid-d,y+v);
+      c.quadraticCurveTo(mid,y+v,mid,y+2*v);
+      c.quadraticCurveTo(mid,y+v,mid+d,y+v);c.lineTo(b-d,y+v);
+      c.quadraticCurveTo(b,y+v,b,y);
+      c.lineWidth=1;c.strokeStyle=gray;c.stroke();
     }
   }
 
@@ -67,220 +61,248 @@ const Motion = (() => {
   function weave(s,n,d,focus,phase,mini=false,person=-1) {
     const cacheKey=n*100+d;
     if (!layerCache.has(cacheKey)) layerCache.set(cacheKey,Replay.layers(n,d));
-    const {w,h}=s, layers=layerCache.get(cacheKey), split=d+2;
-    const top=mini?h*.22:Math.min(64,h*.22), bottom=mini?h*.78:h-Math.min(41,h*.17);
-    const inset=mini?10:14, step=(w-2*inset)/n;
-    const x=i=>inset+step*(i+.5);
-    const r=Math.min(mini?4.1:7,step*.26);
-    const ids=n<=24 && step>18;
-    const m=layers[focus];
-    const lift=mini ? 17 : (ids || person>=0) ? 32 : 16;
+    const {w,h,ctx:c}=s, layers=layerCache.get(cacheKey), split=d+2;
+    const inset=mini?18:14, step=(w-2*inset)/n;
+    const x=i=>inset+step*(i+.5), m=layers[focus];
+    const ids=!mini && n<=24 && step>24 && h>170;
+    const labelled=ids || person>=0;
+    const top=Math.min(h*.32,labelled?74:mini?42:56);
+    const bottom=h-Math.min(h*.23,mini?36:labelled?39:23);
+    const r=Math.min(mini?3.8:5.2,step*.24);
+    const lift=labelled?Math.min(30,top*.4):12;
     const divider=x(split)-step/2;
+    const verbose=!mini && (split-.3)*step>138;
     for (const [i,count] of [[0,split],[split,n-split]]) {
       const a=x(i)-step*.35, b=x(i+count-1)+step*.35;
-      const color=i?orange:blue;
-      s.line(a,top-lift,b,top-lift,color,1,.5);
-      if (b-a>14) s.label((a+b)/2,Math.max(9,top-lift-12),mini ? count : b-a>105 ? `${count} per side` : count,color,mini?10:12);
+      if (b-a>12) s.brace(a,b,top-lift);
+      if (b-a>10) s.label((a+b)/2,Math.max(9,top-lift-21),
+        verbose?`${count} on each side`:count,ink,mini?15:16);
     }
-    s.ctx.setLineDash([2,5]);s.line(divider,top-5,divider,bottom+6,track,1);s.ctx.setLineDash([]);
-    // Batch the dim layers to keep dense, hundred-person replays responsive.
+    c.setLineDash([2,5]); s.line(divider,top-3,divider,bottom+3); c.setLineDash([]);
+    // Draw the other alternatives in a single, light impression.
     if (person<0) {
-      const c=s.ctx;
       for (let k=0;k<d;k++) {
         if (k===focus) continue;
         c.beginPath();
         for (let i=0;i<n;i++) {
-          const a=x(i), b=x(layers[k][i]);
-          c.moveTo(a,top);
-          c.bezierCurveTo(a,mix(top,bottom,1/3),b,mix(top,bottom,2/3),b,bottom);
+          c.moveTo(x(i),top);c.lineTo(x(layers[k][i]),bottom);
         }
-        c.strokeStyle=hue(k,d); c.lineWidth=mini?.85:1;
-        c.globalAlpha=Math.max(.055,.32/Math.sqrt(d/4)); c.stroke(); c.globalAlpha=1;
+        c.strokeStyle=gray; c.lineWidth=.85;
+        c.globalAlpha=Math.min(.34,1.45/d); c.stroke(); c.globalAlpha=1;
       }
     }
-    const strength=n===100?1.1:mini?1.65:2.2;
+    const trace=person<0?split:person;
     for (let i=0;i<n;i++) {
-      const bright=person<0 || i===person;
-      const t=(phase+.8-.54*at(i,n)+.08*Math.sin(i*.75))%1;
-      s.wire(x(i),top,x(m[i]),bottom,hue(i,n),strength,bright?.92:.13,bright?t:null,true);
+      if (i!==trace) s.line(x(i),top,x(m[i]),bottom,ink,n===100?1:mini?1.25:1.65,person<0 ? .9 : .2);
     }
+    const a=x(trace), b=x(m[trace]);
+    s.line(a,top,b,bottom,paper,mini?3:4.3);
+    s.line(a,top,b,bottom,red,mini?1.8:2.3);
+    if (phase>0 && phase<1) s.dot(mix(a,b,phase),mix(top,bottom,phase),mini?3:4.5,red);
     for (let i=0;i<n;i++) {
-      const color=hue(i,n), active=person<0 || i===person;
-      for (const [j,y] of [[i,top],[m[i],bottom]]) {
-        s.dot(x(j),y,r,active?color:track,active&&step>10);
-        if ((!mini && ids && top>49) || person===i) {
-          const proposer=y===top;
-          s.label(x(j),proposer?y-18:y+20,(proposer?"P":"R")+j,person===i?ink:faint,step>30?11:9);
+      const color=i===trace?red:person<0?ink:rule;
+      for (const [j,y,role] of [[i,top,"P"],[m[i],bottom,"R"]]) {
+        const receiver=role==="R";
+        s.dot(x(j),y,r,color,receiver);
+        if (ids || person===i) {
+          s.label(clamp(x(j),16,w-16),y+(receiver?20:-16),name(role,j),color,step>35?18:14,"center",true);
         }
       }
     }
-    if (mini) s.label(w/2,bottom+22,`24 × 24    ·    MATCHING ${focus+1}   /   ${d}`,faint,10);
+    if (!labelled) {
+      s.label(6,top,"P",ink,15,"center",true);s.label(6,bottom,"R",ink,15,"center",true);
+    }
+    if (mini) s.label(w/2,bottom+23,`24 on each side, matching ${focus+1} of ${d}`,gray,15,"center",true);
   }
 
-  // Two simultaneously observed outcomes. R1 is a comparison, not an eligible edge.
+  // R1 is the comparison partner, not an intermediate assignment during the exchange.
   function twins(s,frame,t,mini=false) {
-    const {w,h}=s;
+    const {w,h,ctx:c}=s;
     const vertical=!mini && w<620 && h>320;
     const bw=vertical?w:w/2, bh=vertical?h/2:h;
     const p=frame===1?ease(t):Number(frame>=2);
-    const test=frame>=2;
-    const show=frame>=3;
-    const flow=(t*.9+.06)%1;
-    if (vertical) s.line(8,bh,w-8,bh); else s.line(bw,12,bw,h-12);
-    const compact=bw<260 || bh<190;
-    const font=compact?10:12;
-    for (let b=0;b<2;b++) {
-      const ox=vertical?0:b*bw, oy=vertical?b*bh:0, mid=ox+bw*.5;
-      const x=ox+bw*(compact?.18:.17), X=ox+bw*(compact?.82:.83);
-      const y=oy+bh*.30, Y=oy+bh*.66, z=(y+Y)/2;
-      const radius=compact?4.2:6.3;
-      const color=b?mint:red;
-      const signal=blue;
-      s.label(mid,oy+bh*.105,`${b?"B":"A"}    ${b?"R1 › R0":"R0 › R1"}`,ink,font+1);
-      for (const v of [y,Y]) s.line(x,v,X,v,track,1);
-      if (test) {
-        s.ctx.setLineDash([4,5]);
-        s.wire(x,y,X,z,b?mint:red,1.7,show?.82:.46,null);
-        s.ctx.setLineDash([]);
-      }
-      s.wire(x,y,X,mix(y,Y,p),signal,compact?1.6:2.3,.98,flow);
-      s.wire(x,Y,X,mix(Y,y,p),violet,compact?1.35:1.8,.8,(flow+.53)%1);
-      for (const [u,v,id,c] of [[x,y,"P2",signal],[x,Y,"P99",violet],
-          [X,y,"R3",p>.5?violet:signal],[X,Y,"R0",p>.5?signal:violet],[X,z,"R1",test?color:track]]) {
-        s.dot(u,v,radius,c,c!==track);
-        s.label(u+(u===x?-1:1)*(radius+5),v,id,c===track?faint:ink,font,u===x?"right":"left");
-      }
-      if (show) {
-        s.label(mid,oy+bh*.885,b?"2⁴⁹ survive":"0 survive",color,compact?14:mini?18:23,"center",false);
+    if (vertical) s.line(8,bh,w-8,bh); else s.line(bw,10,bw,h-10);
+    const small=bw<255, tight=mini || bh<205;
+    const font=small?14:tight?16:Math.min(24,Math.round(bw/23+6));
+    const radius=small?3.4:tight?4.2:5.5;
+    for (let i=0;i<2;i++) {
+      const ox=vertical?0:i*bw, oy=vertical?i*bh:0, mid=ox+bw*.5;
+      const x=ox+Math.max(small?36:50,bw*.205), X=ox+bw-(x-ox);
+      const y=oy+bh*.305, Y=oy+bh*.68, z=(y+Y)/2;
+      const market=i?"B":"A", order=i?"R₁ ≻ R₀":"R₀ ≻ R₁";
+      const head=oy+bh*.105;
+      if (tight) {
+        s.label(mid,head,`${small?market:"Market "+market}.   P₂ :  ${order}`,ink,font+1,"center",true);
       } else {
-        const msg=frame===0?"2⁴⁹ alternatives":frame===1?"Open P2 + R0":"Compare R1";
-        s.label(mid,oy+bh*.885,msg,faint,font);
+        s.label(mid,oy+bh*.077,"Market "+market,ink,font+4);
+        s.label(mid,oy+bh*.18,"P₂ :  "+order,red,font,"center",true);
       }
+      if (p>0) {
+        s.line(x,y,X,Y,ink,tight?1.6:2.2,p);s.line(x,Y,X,y,ink,tight?1.25:1.7,p);
+      }
+      if (p<1) {
+        s.line(x,y,X,y,ink,1.6,1-p);s.line(x,Y,X,Y,ink,1.6,1-p);
+      }
+      if (frame>=2) {
+        c.setLineDash([5,4]);s.line(x,y,X,z,red,tight?1.5:2);c.setLineDash([]);
+      }
+      for (const [u,v,id] of [[x,y,"P₂"],[x,Y,"P₉₉"],[X,y,"R₃"],[X,Y,"R₀"],[X,z,"R₁"]]) {
+        const color=v===z?(frame>=2?red:gray):ink;
+        s.dot(u,v,radius,color,u===X);
+        s.label(u+(u===x?-1:1)*(radius+5),v,id,color,font,u===x?"right":"left",true);
+      }
+      const msg=["2⁴⁹ alternatives","Admit P₂ and R₀","Compare R₁",i?"2⁴⁹ survive":"0 survive"][frame];
+      s.label(mid,oy+Math.min(bh*.89,bh-font*.85),msg,frame===3?red:gray,font+(frame===3?3:0),"center",frame!==3);
     }
   }
-
-  const budgets=Array.from({length:44},(_,m)=>[Number(Bounds.gap(9,m)),Number(Bounds.gap(9,m,true))]);
+const budgets=Array.from({length:44},(_,m)=>[Number(Bounds.gap(9,m)),Number(Bounds.gap(9,m,true))]);
   function bars(s,m,t,mini=false) {
     const {w,h,ctx:c}=s;
-    const left=mini?7:32, right=w-(mini?7:15);
-    const top=mini?25:28, base=h-(mini?23:36);
+    const left=mini?24:32, right=w-(mini?10:15);
+    const top=mini?24:32, base=h-(mini?27:35);
     const step=(right-left)/34, x=j=>left+(j-9.5)*step, y=v=>base-(base-top)*v/20;
-    const width=Math.min(step*.78,35);
+    const width=Math.min(step*.79,35), size=mini?13:16;
     for (const v of [0,5,10,15,20]) {
-      s.line(left,y(v),right,y(v),track,1,.7);
-      if (!mini) s.label(left-10,y(v),v,faint,11,"right");
+      const level=y(v);
+      s.line(left,level,right,level,v===0?ink:rule,.85,v ? .58 : 1);
+      if (!mini || v%10===0) s.label(left-7,level,v,gray,size,"right");
     }
+    s.line(left,top-4,left,base,ink,.9);
+
+    // Clip a single set of engraved diagonals to the exact-budget bars.
+    c.save();c.beginPath();
     for (let j=10;j<=43;j++) {
-      const value=budgets[j][0], height=base-y(value), color=hue(j-10,34);
-      const fill=c.createLinearGradient(0,base,0,y(value)-1);
-      fill.addColorStop(0,color+"1f");fill.addColorStop(1,color);
-      c.fillStyle=fill;c.globalAlpha=j===m?1:j<m?.75:.2;
-      c.fillRect(x(j)-width/2,base-height,width,height);
-      c.globalAlpha=1;
-      s.line(x(j)-width/2,y(value),x(j)+width/2,y(value),j===m?ink:color,2);
-      if (j===m || (j%5===0 && Math.abs(j-m)>Math.ceil(22/step))) {
-        s.label(x(j),base+(mini?12:18),j,j===m?ink:faint,mini?10:12);
+      const height=base-y(budgets[j][0]);
+      c.rect(x(j)-width/2,base-height,width,height);
+    }
+    c.clip();
+    c.beginPath();
+    for (let i=left-h;i<right;i+=mini?4:6) {
+      c.moveTo(i,base);c.lineTo(i+h,base-h);
+    }
+    c.strokeStyle=gray;c.lineWidth=.8;c.stroke();
+    c.fillStyle=red;c.fillRect(x(m)-width/2,top,width,base-top);
+    c.restore();
+    for (let j=10;j<=43;j++) {
+      const level=y(budgets[j][0]);
+      const a=x(j)-width/2, b=x(j)+width/2;
+      c.beginPath();c.moveTo(a,base);c.lineTo(a,level);c.lineTo(b,level);c.lineTo(b,base);
+      c.strokeStyle=j===m?red:gray;c.lineWidth=.85;c.stroke();
+      if (j===m || (j%5===0 && Math.abs(j-m)*step>size*1.65)) {
+        s.label(x(j),base+(mini?16:20),j,j===m?red:gray,size);
       }
     }
-    c.setLineDash([4,4]);
+    // The running maximum is defined at every displayed budget, including zeroes.
+    c.beginPath();c.moveTo(left,y(budgets[10][1]));
     for (let j=10;j<=43;j++) {
-      if (j>10) s.line(x(j)-step/2,y(budgets[j-1][1]),x(j)-step/2,y(budgets[j][1]),mint,1.7);
-      s.line(x(j)-step/2,y(budgets[j][1]),x(j)+step/2,y(budgets[j][1]),mint,1.7);
+      const level=y(budgets[j][1]);
+      c.lineTo(x(j)-step/2,level);c.lineTo(x(j)+step/2,level);
     }
-    c.setLineDash([]);
+    c.setLineDash([5,4]);c.strokeStyle=red;c.lineWidth=1.8;c.stroke();c.setLineDash([]);
     const [v,cap]=budgets[m];
-    s.line(x(m),base,x(m),y(cap),ink,1,.7);
-    if (cap>v) s.dot(x(m),y(cap),4,mint,true);
-    s.dot(x(m),y(v),4+1.4*Math.sin(t*Math.PI),ink,true);
-    s.label(x(m),y(v)-15,v,ink,mini?11:13);
+    if (cap>v) {
+      s.line(x(m),y(v),x(m),y(cap),red,1);
+      s.dot(x(m),y(cap),3.6,red,true);
+    }
+    const tag=clamp(x(m),15,w-14);
+    c.fillStyle=paper;c.fillRect(tag-11,y(v)-size*1.48,22,size*1.14);
+    s.label(tag,y(v)-size*.87,v,red,size+1);
+    s.dot(x(m),y(v),3.5+.9*Math.sin(t*Math.PI),red);
   }
 
   function groups(s,m) {
     const {w,h}=s;
     if (m>41) {
-      s.label(w/2,h/2,"No split supports a positive gap",faint,13,"center",false);
+      s.label(w/2,h/2,"No split supports a positive gap.",gray,17,"center",true);
       return;
     }
     const split=m<40?4:6, gap=Math.min((w-12)/10,42);
-    for (let i=0;i<9;i++) {
-      const first=i<split;
-      const x=w/2+gap*(i-4+(first?-.36:.36));
-      const r=Math.min(gap*.24,7.4);
-      s.dot(x,h*.43,r,first?blue:violet,true);
-    }
-    for (const [start,end,color] of [[0,split,blue],[split,9,violet]]) {
-      const x=w/2+gap*((end+start-1)/2-4+(start?.36:-.36));
-      s.label(x,h*.43+23,end-start,color,12);
+    const y=h*.25, x=i=>w/2+gap*(i-4+(i<split?-.36:.36));
+    for (let i=0;i<9;i++) s.dot(x(i),y,Math.min(gap*.2,h*.1),i<split?ink:red);
+    for (const [start,end] of [[0,split],[split,9]]) {
+      const a=x(start), b=x(end-1);
+      if (h>=52) s.brace(a-gap*.28,b+gap*.28,y+12,false);
+      s.label((a+b)/2,Math.min(h-8,y+35),end-start,ink,16);
     }
   }
 
-  // The chain replays a fresh run. Ghost lines indicate the old assignment.
+  // At h=2n only the diagonal and forward shift are allowed after the opening.
+  // Show the resulting orders alongside the held proposals, best partner first.
   function chain(s,model,k,t,mini=false,showBlocks=false) {
-    const {n,events,market}=model, {w,h}=s;
-    const compact=mini || w<530;
-    const margin=compact?32:Math.min(128,w*.13);
-    const step=(h-12)/n;
-    const y=i=>6+step*(i+.5);
-    const x=margin, X=w-margin;
-    const radius=Math.min(step*.22,mini?3.4:7);
-    const event=events[k-1];
-    const arr=event?event.held:market.before.assignment;
-    for (let i=0;i<n;i++) s.line(x,y(i),X,y(i),track,1);
-    if (k===0) {
-      s.ctx.setLineDash([6,4]);s.wire(x,y(0),X,y(1),orange,2,1,t);s.ctx.setLineDash([]);
-    }
-    const ended=k===events.length;
-    if (ended && showBlocks) {
-      for (const [i,j] of market.after.blockers) {
-        s.wire(x,y(i),X,y(j),red,1,n===12?.2:.35);
+    const {n,events,market}=model, {w,h,ctx:c}=s;
+    const header=h>140?Math.min(40,h*.16):0, step=(h-header-8)/n;
+    const y=i=>header+step*(i+.5);
+    const size=Math.min(mini?16:22, Math.max(12,Math.min(Math.floor(w/23),step*.77)));
+    const lists=step>12 && w>size*(n>10?23:21);
+    const x=lists?Math.max(size*(n>10?7.1:6.2),w*.245):Math.max(38,w*.12), X=w-x;
+    const radius=Math.min(step*.21,mini?3.1:5.6);
+    const event=events[k-1], arr=event?event.held:market.before.assignment;
+    if (header) {
+      const headerSize=Math.min(size,header*.65);
+      if (lists) {
+        s.label(x-radius-7,header*.42,"Proposers",gray,headerSize,"right",true);
+        s.label(X+radius+7,header*.42,"Receivers",gray,headerSize,"left",true);
       }
+      const title=showBlocks?"Blocking pairs":k?"Held proposals":"Before opening";
+      if (X-x>headerSize*7) s.label(w/2,header*.42,title,ink,headerSize);
+      s.line(2,header*.86,w-2,header*.86);
     }
-    if (event?.evicted>=0 && !mini && !ended) {
-      const oldY=y(event.evicted);
-      s.ctx.setLineDash([3,6]);
-      s.line(x,oldY,X,oldY,red,1,1-.78*t);
-      s.ctx.setLineDash([]);
-      s.label(x+radius+10,oldY-10,"RELEASED",orange,10,"left");
+    for (let i=0;i<n;i++) s.line(x,y(i),X,y(i),rule,.9,.65);
+    if (k===0) {
+      c.setLineDash([6,4]);s.line(x,y(0),X,y(1),red,1.8);c.setLineDash([]);
+    }
+    if (showBlocks) {
+      for (const [i,j] of market.after.blockers) s.line(x,y(i),X,y(j),red,1.1,n===12 ? .43 : .68);
+    }
+    if (event?.evicted>=0 && !showBlocks) {
+      c.setLineDash([3,5]);
+      s.line(x,y(event.evicted),X,y(event.r),red,1.3,1-.78*t);
+      c.setLineDash([]);
     }
     for (let i=0;i<n;i++) {
       const j=arr[i];
       if (j<0) continue;
-      const active=i===event?.p;
-      s.wire(x,y(i),X,y(j),hue(i,n),active?2.8:mini?1.3:1.8,active?1:.7,
-        active?ease(t):mini?(t+i/n)%1:null);
+      const active=!showBlocks && i===event?.p;
+      s.line(x,y(i),X,y(j),active?red:ink,active?2.2:mini?1.2:1.65);
+      if (active && t<1) s.dot(mix(x,X,ease(t)),mix(y(i),y(j),ease(t)),radius,red);
     }
+    const orders=k===0?model.ranks.before:model.ranks.after;
     for (let i=0;i<n;i++) {
-      const p=arr.indexOf(i), color=hue(i,n), active=event?.p===i;
-      for (const [u,v,id,c] of [[x,y(i),"P"+i,arr[i]<0?orange:color],
-                                [X,y(i),"R"+i,p<0?track:hue(p,n)]]) {
-        const lit=(u===x && active) || (u===X && event?.r===i);
-        s.dot(u,v,radius,c,lit||c!==track&&mini);
-        s.label(u+(u===x?-1:1)*(radius+6),v,id,ink,mini?9:12,u===x?"right":"left");
+      for (const role of ["P","R"]) {
+        const proposer=role==="P", u=proposer?x:X;
+        const active=!showBlocks && (proposer?event?.p:event?.r)===i;
+        const held=proposer?arr[i]>=0:arr.includes(i);
+        const color=active?red:held?ink:gray;
+        s.dot(u,y(i),radius,held?color:rule,!proposer);
+        let label=name(role,i);
+        if (lists) {
+          const partners=orders[role][i];
+          label+=" :  "+partners.map(j=>name(proposer?"R":"P",j)).join(" ≻ ");
+        }
+        s.label(u+(proposer?-1:1)*(radius+7),y(i),label,color,size,proposer?"right":"left",true);
       }
     }
   }
 
   function grid(s,bits,selected,phase,mini=false) {
-    const {w,h}=s;
+    const {w,h,ctx:c}=s;
     const cols=w/h<1.2?5:10, rows=50/cols;
     const dx=w/cols, dy=h/rows;
-    const r=Math.min(4.7,dx*.06,dy*.112);
+    const r=Math.min(4.6,dx*.066,dy*.095);
+    const halfWidth=Math.min(dx*.315,dy*.46), halfHeight=Math.min(dy*.25,dx*.28);
     for (let i=0;i<50;i++) {
       const mid=dx*(i%cols+.5), y=dy*(Math.floor(i/cols)+.5);
-      const x=mid-.34*dx, X=mid+.34*dx, a=y-.25*dy, b=y+.25*dy;
-      const cross=bits[i];
-      const colors=cross?[mint,blue]:[violet,orange];
-      const bright=selected===i;
-      if (bright && !mini) {
-        s.ctx.strokeStyle="#abc9d5";s.ctx.lineWidth=1;
-        s.ctx.strokeRect(mid-dx*.48,y-dy*.48,dx*.96,dy*.96);
+      const x=mid-halfWidth, X=mid+halfWidth, a=y-halfHeight, b=y+halfHeight;
+      const cross=bits[i], color=cross?red:ink, active=selected===i;
+      if (active) {
+        c.strokeStyle=red;c.lineWidth=1;
+        c.strokeRect(mid-dx*.47,y-dy*.47,dx*.94,dy*.94);
       }
       for (let u=0;u<2;u++) {
         const start=u?b:a, dest=cross?(u?a:b):start;
-        const color=colors[u];
-        s.wire(x,start,X,dest,color,mini?1:1.55,bright?1:.72,bright?phase:null);
-        s.dot(x,start,r,color,bright);
-        s.dot(X,dest,r,color,bright);
+        s.line(x,start,X,dest,color,mini?1.1:1.6);
+        if (active && phase<1) s.dot(mix(x,X,phase),mix(start,dest,phase),r*.85,color);
+        s.dot(x,start,r,color);s.dot(X,dest,r,color,true);
       }
     }
   }
@@ -302,8 +324,9 @@ const Motion = (() => {
       const u=t*1.6+4;
       chain(s,small,7+Math.floor(u)%9,u%1,true);
     } else {
-      const v=Math.floor(t*5+12);
-      grid(s,Array.from({length:50},(_,i)=>((i+v+Math.floor(i/10)*3)%15)<7),v%50,t*5%1,true);
+      const v=t*2.5+12, current=Math.floor(v)%50;
+      const bits=Array.from({length:50},(_,i)=>(i<=current)!==(Math.floor(v/50)%2===1));
+      grid(s,bits,current,v%1,true);
     }
   }
   const small=Replay.cascade(8);

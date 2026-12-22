@@ -228,10 +228,10 @@ manuscripts’ Python constructions, using only the standard libraries.
 
 The [player](../docs/replay.js) records proposals directly from the
 [deferred-acceptance routine](../docs/engine.js) that computes the outcome.
-The [replay checks](../tests/visuals.cjs) compare every proposal
-and held assignment in the three displayed cascades, as well as every
-layer of the disjoint alternatives for 12, 24 and 100 per side, against
-independent Python computations. The animations show particular
+The [replay checks](../tests/visuals.cjs) compare eligible preference
+lists, proposals and held assignments in the three displayed cascades
+against independent Python computations. They also check every layer of
+the disjoint alternatives for 12, 24 and 100 per side. The animations show particular
 constructions, not the whole space of markets.
 
 These are comparisons of implementations, not independent theorem proofs.

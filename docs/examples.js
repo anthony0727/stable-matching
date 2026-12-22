@@ -12,7 +12,7 @@ function opening() {
     `<div class="bar"><h2>Unanimous alternatives</h2><span class="aside">100 per side</span></div>
     <div class="outcomes">
       <div class="tablehead"><span>Full rankings</span><span>Before</span><span>After</span><span>Blockers after</span></div>
-      ${[["original","Original","Peak example",peak],["A","Market A","P2: R0 › R1",half],["B","Market B","P2: R1 › R0",half]].map(
+      ${[["original","Original","Peak example",peak],["A","Market A","P₂: R₀ ≻ R₁",half],["B","Market B","P₂: R₁ ≻ R₀",half]].map(
         ([id,name,rule,n]) => `<div class="outrow"><span><b>${name}</b><small>${rule}</small></span>
         <span>${count(n)}</span><span id="out-${id}"></span><span id="block-${id}"></span></div>`).join("")}
     </div>
@@ -106,8 +106,8 @@ function squares() {
   );
   function glyph(cross) {
     return `<svg viewBox="0 0 48 34" aria-hidden="true"><path d="${cross?"M7 6L41 28M7 28L41 6":"M7 6H41M7 28H41"}" stroke="currentColor" stroke-width="2.2"/>
-      <g fill="currentColor"><circle cx="7" cy="6" r="3.8"/><circle cx="41" cy="6" r="3.8"/>
-      <circle cx="7" cy="28" r="3.8"/><circle cx="41" cy="28" r="3.8"/></g></svg>`;
+      <g fill="currentColor"><circle cx="7" cy="6" r="3.8"/><circle cx="7" cy="28" r="3.8"/></g>
+      <g fill="var(--paper)" stroke="currentColor" stroke-width="2"><circle cx="41" cy="6" r="3.5"/><circle cx="41" cy="28" r="3.5"/></g></svg>`;
   }
   const tiles = bits.map((_,i) => {
     const b = document.createElement("button");
@@ -168,6 +168,9 @@ function cascade() {
     <p>Requiring a full stable alternative everyone prefers lowers the ceiling. Explore the <a href="#frontier">joint result</a>.</p>`
   );
   const canvas = byId("board");
+  const style = getComputedStyle(canvas);
+  const color = key => style.getPropertyValue("--"+key).trim();
+  const empty = color("faint"), ink = color("ink"), red = color("accent");
   function paint() {
     const stage = after ? market.after : market.before;
     const size = canvas.clientWidth, dpr = window.devicePixelRatio || 1;
@@ -181,17 +184,17 @@ function cascade() {
       ctx.fillStyle=color;
       ctx.fillRect(pad+stride*b+gap/2,pad+stride*a+gap/2,stride-gap,stride-gap);
     };
-    ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font="11px monospace";
+    ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font="italic 14px "+color("display");
     for (let a=0;a<n;a++) {
-      for (let b=0;b<n;b++) fill(a,b,"#1b2532");
-      if (stage.assignment[a] !== -1) fill(a,stage.assignment[a],"#6eedd3");
+      for (let b=0;b<n;b++) fill(a,b,empty);
+      if (stage.assignment[a] !== -1) fill(a,stage.assignment[a],ink);
       if (pad>5) {
-        ctx.fillStyle="#acb8c9";
+        ctx.fillStyle=ink;
         ctx.fillText("R"+a,center(a),12); ctx.fillText("P"+a,12,center(a));
       }
     }
-    for (const [a,b] of stage.blockers) fill(a,b,"#ff906e");
-    ctx.strokeStyle="#ffffff"; ctx.lineWidth=2;
+    for (const [a,b] of stage.blockers) fill(a,b,red);
+    ctx.strokeStyle=ink; ctx.lineWidth=2;
     ctx.strokeRect(pad+stride*j-1,pad+stride*i-1,stride+2,stride+2);
     canvas.onclick = event => {
       const rect=canvas.getBoundingClientRect();

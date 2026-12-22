@@ -5,7 +5,7 @@ const studies = {
     number: "01",
     title: "One more pair",
     question: "How many pairs can want to switch?",
-    intro: "Admit the only blocking pair. Now require at least one full-market stable matching that everyone prefers to the new outcome. How far does that lower the maximum number of blockers?",
+    intro: "Admit the only blocking pair and keep everyone matched. Now require at least one full-market stable matching that everyone prefers to the new outcome. How far does that lower the maximum number of blockers?",
     folder: "One-more-pair-December-21-2026",
     check: "Lean 4 proves the joint interval and its attainment. The replay shows the disjoint alternatives in the construction; the chart evaluates the bounds.",
     link: ["Lean proof","lean/OneEdge/Frontier.lean"],
@@ -56,42 +56,43 @@ const studies = {
 const scenes={
   frontier: {
     tag:"Disjoint alternatives", name:"One more pair",
-    deck:"100 per side. Require one stable alternative everyone prefers, and the blocker ceiling falls from 9,702 to 9,510.",
+    deck:"Suppose all 200 people still have partners. Requiring one stable alternative they all prefer lowers the maximum number of blocking pairs from 9,702 to 9,510.",
     replay:"Layers", explore:"Bounds",
-    guide:"Each bright line joins a proposer above to a receiver below. Each layer pairs everyone, with no pair repeated across layers. Each step constructs a new market at the indicated requirement, with twice as many eligible pairs as people on one side. The 9,702 and 9,510 ceilings are for 100 per side."
+    guide:"Each dark line joins a proposer above to a receiver below. The red line traces one couple. Each layer pairs everyone, with no pair repeated across layers. Each step constructs a new market at the indicated requirement, with twice as many eligible pairs as people on one side. The 9,702 and 9,510 ceilings are for 100 per side, with no one left single."
   },
   opening:{
     tag:"Hidden preferences",name:"The second opening",
-    deck:"Two markets, the same 200 outcomes. One hidden preference separates zero from 2⁴⁹.",
+    deck:"Two markets give the same assignments in all 200 trials. In one trial a hidden preference decides whether all 2⁴⁹ alternatives survive or none do.",
     replay:"Two markets",explore:"200 openings",
     guide:"After P49 and R50 become eligible, the modified markets have the same 2⁴⁹ unanimous alternatives. Watch what happens when P2 and R0 also become eligible. Only the two changed assignments are drawn. R1 is a reference partner in the alternatives, not an eligible option for P2."
   },
   budgets:{
     tag:"Exact vs. capped",name:"One hidden comparison",
-    deck:"With nine people per side, one extra forbidden pair cuts the largest possible gap from 20 to 12.",
+    deck:"With nine on each side, raising the exact number of forbidden pairs from 39 to 40 cuts the largest possible gap from 20 to 12. A cap of 40 still permits 20.",
     replay:"The drop",explore:"Budgets",
     guide:"Each bar is a distinct optimization with exactly that many forbidden pairs. The dashed line is a running maximum with at most that many. The nine dots show the sizes of the two blocks in the sharp examples. Once the budget reaches 40, the 4 + 5 split no longer works."
   },
   cascade:{
     tag:"Deferred acceptance",name:"The cascade",
-    deck:"Follow a proposal from one end of the market to the other. In the final matching no original couple remains.",
+    deck:"Admit one pair and repeat the proposals. By the time the last proposal is accepted, not one of the original couples remains.",
     replay:"Proposals",explore:"Pair matrix",
-    guide:"Start from a perfect matching. After opening P0 + R1 we rerun deferred acceptance with P0 last in the queue. Each step shows all held proposals after one decision. The final red lines count blocking pairs across the full rankings."
+    guide:"Start from a perfect matching. After opening P0 + R1 we rerun deferred acceptance with P0 last in the queue. Each step shows the proposals held after one decision. The lists rank eligible partners from best to worst. The final red lines count blocking pairs across the full rankings."
   },
   squares:{
     tag:"Independent choices",name:"Fifty squares",
-    deck:"Two choices per square. All 200 people prefer every one of the 1,125,899,906,842,624 combinations.",
+    deck:"Each square admits two choices. All 200 people prefer every one of the 2⁵⁰ combinations to the new assignment.",
     replay:"Switches",explore:"Check a choice",
     guide:"Each group contains two proposers and two receivers. Flip the connections and compare the same candidate with the restricted assignment before and after P49 + R50 open. Playback crosses one more square at each step. The check runs against all 10,000 pairs."
   }
 };
 const keys=Object.keys(studies);
+const figure = entry => "Fig. " + entry.number.replace(/^0/, "") + ".";
 for (const a of byId("galleryList").querySelectorAll("a")) {
   const key=a.hash.slice(1), entry=studies[key], card=scenes[key];
-  a.innerHTML=`<div class="teaser"><div class="eyebrow">${entry.number} <span>/</span> ${card.tag}</div>
-    <h2>${card.name}</h2><p>${card.deck}</p></div>
-    <canvas class="preview" data-scene="${key}" aria-hidden="true"></canvas>
-    <span class="launch">${Art.icon("right")}</span>`;
+  a.innerHTML=`<div class="teaser"><div class="eyebrow"><i>${figure(entry)}</i> ${card.tag}</div>
+    <h2>${card.name}</h2><p>${card.deck}</p>
+    <span class="launch">View figure ${Art.icon("right")}</span></div>
+    <canvas class="preview" data-scene="${key}" aria-hidden="true"></canvas>`;
   byId("selectStudy").add(new Option(entry.number+"   "+card.name,key));
 }
 Art.button("home","back"); Art.button("info","info"); Art.button("expand","expand"); Art.button("close","exit");
@@ -137,6 +138,7 @@ function route() {
   const entry=studies[key], card=scenes[key];
   document.title=card.name+" · Stable matching";
   text("studyname",card.name);
+  byId("line").dataset.figure=figure(entry);
   byId("studyname").title=card.name;
   if (key==="budgets") byId("studyname").innerHTML='<span class="prefix">One </span>hidden comparison';
   byId("selectStudy").value=key;

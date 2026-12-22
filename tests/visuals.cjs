@@ -4,7 +4,7 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const vm = require("node:vm");
-const [cases, replays] = JSON.parse(fs.readFileSync(0, "utf8"));
+const [cases, replays, orders] = JSON.parse(fs.readFileSync(0, "utf8"));
 
 const modules = {
   Bounds: require("../docs/bounds.js"),
@@ -36,7 +36,8 @@ for (const [runtime, {Bounds, Engine, Replay}] of [["Node", modules], ["page", b
 
   // The player and the preview must show the very run that produced the outcome.
   for (const size of [4, 8, 12]) {
-    const {n, market, events} = Replay.cascade(size);
+    const {n, market, events, ranks} = Replay.cascade(size);
+    assert.deepEqual(structuredClone(ranks), orders[size]);
     assert.equal(n, size);
     assert.deepEqual(events, Replay.chain(n));
     assert.deepEqual(market, Engine.cascade(n, 2*n, 0));

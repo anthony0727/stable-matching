@@ -1,10 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">
-  <g fill="none" stroke-width="2.1">
-    <path stroke="#68e9c8" d="M5 6C19 6 17 29 31 29"/>
-    <path stroke="#a598fa" d="M5 29C19 29 17 6 31 6"/>
-    <path stroke="#ff906d" d="M5 17.5H31"/>
+  <g stroke="#932f23" stroke-width="2.2">
+    <path d="M5 7 31 29M5 29 31 7"/>
+    <g fill="#932f23"><circle cx="5" cy="7" r="3.5"/><circle cx="5" cy="29" r="3.5"/></g>
+    <g fill="#faf8f1"><circle cx="31" cy="7" r="3.5"/><circle cx="31" cy="29" r="3.5"/></g>
   </g>
-  <g fill="#68e9c8"><circle cx="5" cy="6" r="3.2"/><circle cx="31" cy="29" r="3.2"/></g>
-  <g fill="#a598fa"><circle cx="5" cy="29" r="3.2"/><circle cx="31" cy="6" r="3.2"/></g>
-  <g fill="#ff906d"><circle cx="5" cy="17.5" r="3.2"/><circle cx="31" cy="17.5" r="3.2"/></g>
 </svg>

@@ -71,6 +71,7 @@ const Art = (() => {
     function toggle() {
       if (stop) stop();
       button("ambient",animate?"pause":"play",animate?"Pause previews":"Play previews");
+      byId("ambient").append(animate?"Pause":"Play");
       refresh(0,true);
       if (animate) stop=clock(refresh,28);
     }
@@ -84,7 +85,7 @@ const Art = (() => {
     const canvas=byId("screen"), s=new Motion.Surface(canvas);
     const timeline=byId("time"), variants=byId("variants");
     let k=0, last=0, ms=0, playing=!reduced.matches, stop, freeze=true;
-    let render, narrative, options, duration=()=>1500, jump=()=>{}, hit;
+    let render, narrative, duration=()=>1500, jump=()=>{}, hit;
     function choose(names, value, callback) {
       variants.replaceChildren(...names.map(([label,key])=>{
         const b=document.createElement("button");
@@ -94,9 +95,22 @@ const Art = (() => {
         return b;
       }));
     }
+    // Keep the text equivalent of each label while typesetting the index.
+    function caption(id, value) {
+      const node=byId(id);
+      node.replaceChildren();
+      let from=0;
+      for (const match of value.matchAll(/\b([PR])(\d+)\b/g)) {
+        const letter=document.createElement("i"), index=document.createElement("sub");
+        letter.textContent=match[1];index.textContent=match[2];
+        node.append(value.slice(from,match.index),letter,index);
+        from=match.index+match[0].length;
+      }
+      node.append(value.slice(from));
+    }
     function sync() {
       const {status,description}=narrative();
-      text("counter",status);text("line",description);
+      caption("counter",status);caption("line",description);
       canvas.setAttribute("aria-label",status+". "+description);
       timeline.max=last;timeline.value=k;timeline.setAttribute("aria-valuetext",status);
       timeline.style.setProperty("--fill",k/last*100+"%");
@@ -270,7 +284,8 @@ const Art = (() => {
     window.addEventListener("keydown",key);
     const hold=()=>run(false);
     byId("reading").addEventListener("focusin",hold);
-    seek(k,playing);
+    // Populate the caption before sizing the first frame.
+    jump(k);sync();s.resize();run(playing);
     return ()=>{
       if (stop) stop();
       observer.disconnect();

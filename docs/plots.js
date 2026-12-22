@@ -24,10 +24,8 @@ const Plot = (() => {
     const y = v => bottom - (v-floor)/(ceil-floor)*(bottom-top);
     const cursor = x(focus);
     let art = `<defs>
-      <linearGradient id="wash" x2="0" y2="1"><stop stop-color="#6eedd3" stop-opacity=".17"/>
-        <stop offset="1" stop-color="#6eedd3" stop-opacity=".01"/></linearGradient>
       <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse">
-        <path d="M0 7L7 0" stroke="#909fa8" stroke-width="1" opacity=".34"/>
+        <path d="M0 7L7 0" stroke="var(--muted)" stroke-width="1" opacity=".34"/>
       </pattern></defs>`;
     for (let v = floor; values.length && v < ceil + tick/2; v += tick) {
       art += `<path d="M${left} ${y(v)}H${right}" class="gridline"/>
@@ -60,18 +58,15 @@ const Plot = (() => {
         path += !active ? `M${pos} ${level}` : step ? `H${pos}V${level}` : `L${pos} ${level}`;
         active = true;
         if (p[0] === focus) {
-          dots.push(`<circle class="${cls}" cx="${pos}" cy="${level}" r="${index === 1 ? 5 : 8}" fill="#0b0f16"/>`);
+          dots.push(`<circle class="${cls}" cx="${pos}" cy="${level}" r="${index === 1 ? 5 : 8}" fill="var(--paper)"/>`);
         } else if (index === 1 && (points.length<=75 || p[0]===min || p[0]===max)) {
-          art += `<circle fill="#6eedd3" cx="${pos}" cy="${level}" r="2.6"/>`;
+          art += `<circle fill="var(--ink)" cx="${pos}" cy="${level}" r="2"/>`;
         }
-      }
-      if (!step && index === 1) {
-        art += `<path d="${path}V${bottom}H${left}Z" fill="url(#wash)"/>`;
       }
       art += `<path class="${cls}" d="${path}" fill="none"/>`;
     }
     if (!values.length) {
-      art += `<rect x="${width/2-83}" y="${height/2-18}" width="200" height="30" fill="#0b0f16"/>
+      art += `<rect x="${width/2-83}" y="${height/2-18}" width="200" height="30" fill="var(--paper)"/>
         <text x="${width/2+17}" y="${height/2+1}">No tabulated values</text>`;
     }
     art += dots.reverse().join("");

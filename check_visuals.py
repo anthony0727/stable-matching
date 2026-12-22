@@ -10,6 +10,7 @@ import alternatives
 import frontier
 import one_edge
 
+CHAIN_SIZES = (4, 8, 12)
 second = import_module("preprints.The-second-opening-December-22-2026.check")
 budget = import_module("preprints.One-hidden-comparison-December-22-2026.budget")
 
@@ -77,8 +78,20 @@ def chain(n):
     return events
 
 
+def eligible_orders(n):
+    """Check the lists in the figure directly against the two eligibility graphs."""
+    market = one_edge.witness(n, 2 * n)
+    return {
+        stage: {
+            "P": [[j for j in row if (i, j) in graph] for i, row in enumerate(market.P)],
+            "R": [[i for i in row if (i, j) in graph] for j, row in enumerate(market.R)],
+        }
+        for stage, graph in (("before", market.G), ("after", market.H))
+    }
+
+
 def replays():
-    for n in (4, 8, 12):
+    for n in CHAIN_SIZES:
         yield "chain", (n,), chain(n)
     for n in (12, 24, 100):
         for d in range(1, n // 2 - 1):
@@ -147,10 +160,11 @@ def main() -> None:
     if not __debug__:
         raise RuntimeError("Use Python without -O: verification requires assertions.")
     cases = [*cascades(), *squares(), *openings(), *bounds()]
+    orders = {n: eligible_orders(n) for n in CHAIN_SIZES}
     subprocess.run(
         ["node", "tests/visuals.cjs"],
         cwd=Path(__file__).resolve().parent,
-        input=json.dumps([cases, list(replays())]),
+        input=json.dumps([cases, list(replays()), orders]),
         text=True,
         check=True,
     )

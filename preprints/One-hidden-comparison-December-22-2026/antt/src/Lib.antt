@@ -1,0 +1,81 @@
+from Prim.Native.Nat use ℕ, zero, suc, ◌*◌, ◌+◌, ◌-◌, ◌<◌, ◌≤◌
+
+-- Count the unused edge f, the n initial edges, and the new edges
+-- supplied by each transition. The input bounds are hypotheses.
+abbrev total : (ℕ → ℕ) → ℕ → ℕ
+total c zero = 0
+total c (suc i) = total c i + c i
+
+moves : (c : ℕ → ℕ) → (t : ℕ)
+    → ((i : ℕ) → i < t → 2 ≤ c i)
+    → 2 * t ≤ total c t
+moves c zero h = omega
+moves c (suc t) h =
+    let prior : (i : ℕ) → i < t → 2 ≤ c i = λ i w. h i (omega) in
+    let last : 2 ≤ c t = h t (omega) in
+    omega (moves c t prior, last)
+
+events : (n m : ℕ) → (c : ℕ → ℕ) → (t : ℕ)
+    → ((i : ℕ) → i < t → 2 ≤ c i)
+    → 1 + n + total c t ≤ m
+    → n + 2 * t + 1 ≤ m
+events n m c t h a = omega (moves c t h)
+
+-- Distinct charged spares, plus replacements for duplicated charges.
+spares : (n requests singles doubles extra : ℕ)
+    → n ≤ requests + 4
+    → requests ≤ singles + 2 * doubles
+    → doubles ≤ extra
+    → n ≤ singles + doubles + extra + 4
+spares n requests singles doubles extra h r d = omega
+
+-- The two block sizes are (3+x) and (3+y). The old and new matchings
+-- and the winner rectangle overlap in one edge. Here u is the number
+-- of additional allowed edges.
+ceiling : (n m x y u : ℕ)
+    → n ≤ 6 + x + y
+    → n ≤ u + 4
+    → m + 2 * n + (3 + x) * (3 + y) + u ≤ n * n + 1
+    → m + 6 * n ≤ n * n + 14
+ceiling n m x y u s a b = omega
+
+-- One proposer coordinate of a join. Larger ranks are worse.
+abbrev choose : ℕ → ℕ → ℕ
+choose zero x = 0
+choose (suc b) x = x
+
+abbrev worst : ℕ → ℕ → ℕ
+worst x y = x + (y - x)
+
+abbrev join_at : ℕ → (ℕ → ℕ) → (ℕ → ℕ) → ℕ → ℕ
+join_at b r mask zero = b
+join_at b r mask (suc n) = worst (join_at b r mask n) (choose (mask n) (r n))
+
+-- Two marked joins cannot agree if a selected rank in one
+-- strictly exceeds the bottom and every selected rank in the other.
+small : (b d : ℕ) → (r mask : ℕ → ℕ) → (n : ℕ)
+    → b < d
+    → ((i : ℕ) → i < n → choose (mask i) (r i) < d)
+    → join_at b r mask n < d
+small b d r mask zero base below = omega
+small b d r mask (suc n) base below =
+    let prev : (i : ℕ) → i < n → choose (mask i) (r i) < d =
+        λ i p. below i (omega) in
+    let last : choose (mask n) (r n) < d = below n (omega) in
+    omega (small b d r mask n base prev, last)
+
+large : (b : ℕ) → (r mask : ℕ → ℕ) → (n i : ℕ)
+    → i < n → choose (mask i) (r i) ≤ join_at b r mask n
+large b r mask zero i p = omega
+large b r mask (suc n) i p =
+    let early : i < n → choose (mask i) (r i) ≤ join_at b r mask n =
+        λ q. large b r mask n i q in
+    let last : choose (mask n) (r n) ≤ join_at b r mask (suc n) = omega in
+    grind (early, last)
+
+separate : (b : ℕ) → (r left right : ℕ → ℕ) → (n i : ℕ)
+    → i < n → b < choose (left i) (r i)
+    → ((j : ℕ) → j < n → choose (right j) (r j) < choose (left i) (r i))
+    → join_at b r right n < join_at b r left n
+separate b r left right n i included base below =
+    omega (small b (choose (left i) (r i)) r right n base below, large b r left n i included)

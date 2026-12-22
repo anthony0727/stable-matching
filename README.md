@@ -2,7 +2,7 @@
 
 Anthony W. Jung · Research preprints and supporting proofs
 
-[Manuscript map](CONTENTS.md) · [First opening](preprints/One-more-pair-December-21-2026/README.md) · [Second opening](preprints/The-second-opening-December-22-2026/README.md) · [Release history](history.md)
+[Manuscript map](CONTENTS.md) · [First opening](preprints/One-more-pair-December-21-2026/README.md) · [Second opening](preprints/The-second-opening-December-22-2026/README.md) · [Hidden comparisons](preprints/One-hidden-comparison-December-22-2026/README.md) · [Release history](history.md)
 
 We add eligible pairs without removing any or changing preferences.
 What gets rewired is the matching: even one new option can change
@@ -38,6 +38,32 @@ one particular opening, a single hidden comparison makes the difference
 between retaining all $2^{49}$ alternatives and losing every one.
 
 [The second opening (PDF)](preprints/The-second-opening-December-22-2026/paper.pdf) · [Example, source and verification](preprints/The-second-opening-December-22-2026/README.md) · [Manuscript map](CONTENTS.md)
+
+## How much can one hidden comparison change?
+
+**One more forbidden pair can make the largest possible gap smaller.**
+The two markets still have to agree on the entire full-market stable set
+and on every individual opening. With nine people per side, the maximum
+difference in the number of unanimously preferred stable alternatives is:
+
+| Forbidden pairs before the chosen opening | Exactly this many | At most this many |
+|:--|--:|--:|
+| 39 | 20 | 20 |
+| 40 | 12 | 20 |
+| 41 | 12 | 20 |
+| 42 | 0 | 20 |
+
+At 40 the split of the market into groups of four and five is no
+longer possible. The only remaining split, six and three, supports
+at most twelve changing alternatives.
+
+For $n$ people per side and exactly $m$ forbidden pairs, a positive
+gap is possible **if and only if** $n\ge7$ and
+$n+1\le m\le n^2-6n+14$. We give explicit sharp values for all
+sizes through nine and for a range of budgets at every larger size.
+For other budgets we give an exact finite optimization, not a closed form.
+
+[One hidden comparison (PDF)](preprints/One-hidden-comparison-December-22-2026/paper.pdf) · [Formulas, examples and checks](preprints/One-hidden-comparison-December-22-2026/README.md) · [Exact search](preprints/One-hidden-comparison-December-22-2026/EXACT.md)
 
 ## How many pairs could want to switch?
 
@@ -83,9 +109,19 @@ python3 check.py                                          # finite checks
 cd lean && ./check.sh --fetch                             # build, audit and kernel replay
 ```
 
-The programs use only the Python 3.10+ standard library. The
+The Python programs above use only the Python 3.10+ standard library. The
 [Lean proofs](lean/README.md) establish the bounds and constructions
-without assuming any Python output or enumerating $2^{50}$ matchings.
+for the first opening without assuming any Python output or enumerating
+$2^{50}$ matchings. Later manuscripts have separate checks:
+
+```sh
+python3 -B preprints/The-second-opening-December-22-2026/check.py
+python3.13 -B preprints/One-hidden-comparison-December-22-2026/budget.py 9 40 --check
+python3.13 -B preprints/One-hidden-comparison-December-22-2026/check.py
+```
+
+The optional [optimization code](preprints/One-hidden-comparison-December-22-2026/EXACT.md) uses Z3.
+Each preprint directory contains its own BibTeX entry.
 
 ## Scope and citation
 

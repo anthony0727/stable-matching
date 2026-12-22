@@ -1,8 +1,8 @@
 # Manuscript map
 
-Anthony W. Jung · December 21, 2026 edition
+Anthony W. Jung · December 22, 2026 edition
 
-[Overview (PDF)](overview.pdf) · [Source](overview.tex) · [Lean 4](lean/README.md) · [Examples and checks](examples/README.md) · [Release history](history.md)
+[First opening: overview (PDF)](overview.pdf) · [Source](overview.tex) · [Lean 4](lean/README.md) · [Examples and checks](examples/README.md) · [Release history](history.md)
 
 ## Stable matching after one edge insertion
 
@@ -43,9 +43,23 @@ alternatives and all single-opening inputs and outcomes held fixed.
 
 [Source, build and citation](preprints/The-second-opening-December-22-2026/README.md) · [Checker](preprints/The-second-opening-December-22-2026/check.py) · [Output](preprints/The-second-opening-December-22-2026/results.txt). Mathematical proofs and finite checks; not covered by the first paper's Lean proofs.
 
+### [One hidden comparison under a forbidden-pair budget](preprints/One-hidden-comparison-December-22-2026/paper.pdf)
+
+How large can the gap in the two-profile experiment be at **exactly**
+$m$ forbidden pairs? It is positive precisely for $n\ge7$ and
+$n+1\le m\le n^2-6n+14$. Theorem 1 gives all values through size
+nine and, for $n\ge10$, through $2n+4$ forbidden pairs for even $n$
+and $2n+5$ for odd $n$. For example, at $n=100$ the sharp values at
+$m=200,201,203$ are $2^{49},3\cdot2^{48},2^{50}$ respectively.
+Theorem 3 gives an exact finite optimization for every budget.
+Checking a candidate's feasibility does not require listing the full
+stable set. Finding the optimum can still take exponential time.
+
+[Source, build and citation](preprints/One-hidden-comparison-December-22-2026/README.md) · [Which observations matter?](preprints/One-hidden-comparison-December-22-2026/OBSERVATIONS.md) · [Counting and construction](preprints/One-hidden-comparison-December-22-2026/budget.py) · [Optional Z3 search](preprints/One-hidden-comparison-December-22-2026/EXACT.md) · [Partial arithmetic checks in AnTT](preprints/One-hidden-comparison-December-22-2026/antt/README.md)
+
 ## Component notes
 
-The main paper incorporates the following two notes. Their original
+The first paper, *One more pair*, incorporates the following two notes. Their original
 files and theorem numbering remain available for reference.
 
 ### [Blocking pairs after one edge insertion](preprints/Blocking-pairs-after-one-edge-insertion-December-21-2026/paper.pdf)

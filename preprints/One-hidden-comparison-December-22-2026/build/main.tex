@@ -1,0 +1,932 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage{amssymb,booktabs,microtype,xcolor}
+\definecolor{ink}{RGB}{16,75,102}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdfauthor={Anthony W. Jung},pdftitle={One hidden comparison under a forbidden-pair budget}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\repo}{https://github.com/anthony0727/stable-matching}
+\newcommand{\alt}{\mathcal U}
+\newcommand{\fib}{\mathcal C}
+\newcommand{\ideals}{\mathcal I}
+\newcommand{\pref}{\succ}
+\newcommand{\bcap}{b_{\rm max}}
+\raggedbottom
+\title[One hidden comparison]{One hidden comparison under a forbidden-pair budget}
+\author{Anthony W. Jung}
+\date{December 22, 2026}
+\thanks{AI-assisted research preprint. Files: \url{\repo}.}
+\begin{document}
+\begin{abstract}
+Two stable matching markets agree on the full stable set and on every
+single admission of a forbidden pair. How much can one hidden comparison
+change the number of full stable matchings everyone prefers to an
+observed outcome? With $n$ people on each side and exactly $m$ forbidden
+pairs, the sharp gap is positive precisely for $n\ge7$ and
+$n+1\le m\le n^2-6n+14$. We give explicit sharp values for all budgets
+through size nine and, in general, through the first four units of a
+shortage of independent movers. At larger budgets we give a finite
+sharp formula over partial orders with polynomially checkable witnesses.
+The number of ideals, not the number of subsets, accounts for the first
+losses from the exponential bound. Exact and at-most budgets can give
+different answers even when both gaps are positive.
+\end{abstract}
+\maketitle
+
+\section{The experiment and the answers}
+
+There are $n$ proposers and $n$ receivers, with complete strict lists;
+being single ranks last. A pair \emph{blocks} a matching if both people
+strictly prefer one another to their assignments. Stability on a graph
+means feasibility and no blocker on that graph. Write $B(X)$ for the
+blockers among \emph{all} pairs, and $\alt(X)$ for the set of full-market
+stable matchings that \emph{every} participant strictly prefers to $X$.
+These alternatives need not be feasible on the graph producing $X$.
+
+Let $D$ consist of $m$ forbidden pairs and $H$ be its complement. Compare
+two profiles A and B differing only by an adjacent transposition on
+one list, both pairs in $D$. Opening a pair adds it to the graph without
+changing preferences. We impose the following controls.
+\begin{enumerate}
+\item For some $e\in H$, on $H-e$ the unique stable matching $M$ is
+perfect and $B(M)=\{e\}$. On $H$ the unique stable matching $N$ is
+perfect and $B(N)=D$.
+\item The entire full stable set agrees, as do the sets $\alt(N)$.
+\item The lists restricted to allowed partners and the unique perfect
+stable outcomes agree on $H-e,H$ and on every $H+h$ for $h\in D$.
+\end{enumerate}
+The projected lists agree automatically: no observed graph shows
+both transposed names together. We do not require agreement for larger
+sets of simultaneous openings, or put any cap on an individual's number
+of forbidden partners.
+
+For a designated opening $f\in D$, let $Q$ denote its observed outcome.
+Define $F(n,m)$ to be the maximum of
+\[
+ \big|\,|\alt_A(Q)|-|\alt_B(Q)|\,\big|
+\]
+over these data, with value zero if no positive example exists. Write
+$F_{\le}(n,m)=\max_{0\le j\le m}F(n,j)$ for the at-most budget.
+Throughout $n\ge1$ and $0\le m\le n^2$.
+
+\begin{theorem}[Budgets]\label{main}
+A positive gap is possible exactly when
+\begin{equation}\label{range}
+ n\ge7,\qquad n+1\le m\le \bcap(n):=n^2-6n+14.
+\end{equation}
+For any budget put
+\[
+ k=\left\lfloor\frac{m-n-1}{2}\right\rfloor,
+ \qquad d=2k-(n-1).
+\]
+Within \eqref{range}, for $n\ge10$ and $d\le4$, the sharp values are
+\begin{equation}\label{ratios}
+\begin{array}{c|ccccc}
+ d & \le0&1&2&3&4\\ \hline
+ F(n,m)/2^k & 1&3/4&5/8&1/2&7/16 .
+\end{array}
+\end{equation}
+For $n\le9$ the complete positive table is
+\begin{center}
+\begin{tabular}{cll}
+\toprule
+$n$ & exact $m$ (successive intervals) & $F(n,m)$, respectively\\
+\midrule
+7 & $8$--$9$, $10$--$21$ & $1,2$\\
+8 & $9$--$14$, $15$, $16$--$29$, $30$ & $2^k,5,6,5$\\
+9 & $10$--$17$, $18$--$19$, $20$--$21$, $22$--$39$, $40$--$41$
+  & $2^k,12,16,20,12$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For at-most budgets take running maxima. In particular
+\eqref{ratios} is unchanged in its stated range; at sizes $7,8,9$
+the maxima level off at $2,6,20$ beginning at $10,16,22$ respectively.
+For \emph{all} $n,m$, Theorem~\ref{exact} below gives the sharp values
+by a finite structural optimization and a recurrence.
+\end{theorem}
+
+For instance $F(100,200)=2^{49}$, whereas $F(100,201)=3\cdot2^{48}$.
+With $n=11$, the values at $m=22,24,26$ are $32,40,56$.
+At $n=9,m=40$ one can obtain $20$ with at most the budget but only $12$
+with exactly the budget. The optimization for arbitrary density is not
+an elementary closed form or a claim of efficient maximization.
+
+\paragraph{Relation to earlier results.}
+The first opening in \cite{first} motivates the requirement on $M$.
+The two profiles at $(100,200)$ in \cite{second} already attain the
+gap there; the present question is how that gap depends on the budget.
+The lattice machinery is classical: see Irving and Leather \cite{il}
+for stable matching counts via antichains, and Eppstein \cite{ep}
+for graphs of stably matchable pairs. The sparse numerical ceiling
+also follows from the permanent bound of Brualdi, Goldwasser and
+Michael \cite{bgm} applied after deleting the admitted pair.
+A different parameter, the number of pairs occurring in stable
+matchings, is used in Xu \cite{xu}. Here we budget \emph{forbidden}
+pairs, not stable pairs, and require identical observations of every
+single admission. We make no claim that the lattice representation
+or the counting ceiling is new.
+
+\section{The changing family}
+
+We record a few facts to make the reductions precise. In the full
+market a stable matching is perfect: otherwise two singles would
+block. For any $X$, the members of $\alt(X)$ are precisely the perfect
+stable matchings on $B(X)$. Every edge used must block $X$, and a
+blocker of the improvement would by transitivity block $X$.
+
+We use deferred acceptance (DA) on incomplete as well as complete
+lists \cite{gs}. Free people on the proposing side apply down their
+lists; each recipient keeps the best offer so far and rejects the rest.
+The outcome is stable by the rejection rule. No rejected pair can occur
+in a stable matching: at the first contrary rejection the preferred
+applicant would form a blocking pair with the recipient in such a
+matching. Thus the output is best for the proposing side.
+If one stable matching is perfect, so is every other: after deleting
+common edges let the perfect matching have $q$ edges left and the other
+$q-u$. Stability needs at least $q$ votes for the other, one on each
+perfect edge, and at least $q-u$ for the perfect matching on the other
+edges, plus the $2u$ singles' votes for it. Hence $u=0$.
+Equality forces the votes to split on every changed edge of either
+matching. In particular DA is then worst for the opposite side, and
+agreement of the two perfect DA extremes is equivalent to uniqueness.
+This vote argument also shows that two people matched to each other
+in one stable matching cannot both gain in another.
+
+\subsection*{A signed identity}
+Let $x$ own the changed list, and let $S$ denote the common full stable
+set. Only the comparison of a partner of $x$ with $Q(x)$ can alter a
+membership indicator. For a nonzero difference, $Q(x)$ must therefore
+be a transposed name $z$, and $xz=f$ since both names are forbidden.
+Write $g=xy$ for the other pair; exchange the profile labels if
+necessary so that A ranks $z$ above $y$, B the reverse. Let
+\[
+ \fib=\{T\in\alt_B(Q):g\in T\}.
+\]
+Then $\alt_A(Q)\subseteq\alt_B(Q)$ and the set difference is exactly
+$\fib$: all changed indicators have the same sign. Every member of
+$\fib$ is supported on $D-\{f\}$ since $Q$ is stable on $H+f$, and
+therefore belongs to the common $\alt(N)$. Nothing requires that the
+whole of $\alt_B(Q)$ change.
+
+\subsection*{A lattice and its events}
+Order $\fib$ by proposer deterioration in B. For stable perfect
+matchings, on each alternating cycle the vote split forces all
+proposers to vote alike and all receivers oppositely. Consequently
+choosing the worse partner of each proposer gives a matching and gives
+each receiver the better partner. It is stable: a blocker would block
+the input supplying that proposer's partner. Dually one can take each
+proposer's better partner. These operations preserve the strict
+comparisons with $Q$ and the pinned pair $g$. Thus nonempty $\fib$ is a
+finite distributive lattice, with join and meet given by coordinatewise
+maxima and minima of proposer ranks.
+
+Call the nonbottom join-irreducibles its \emph{events}, ordered as in
+the lattice, and denote their poset by $P$. An event $p$ is join-prime:
+if $p\le u\vee v$, then $p=(p\wedge u)\vee(p\wedge v)$, so $p\le u$
+or $p\le v$. Every element is the join of the events below it by finite
+induction, with empty join the bottom. It follows that elements
+correspond bijectively to the order ideals of $P$: the inverse takes
+an ideal to its join, and primality gives back exactly the same ideal.
+Write $I(P)$ for their number.
+
+\begin{lemma}[Movers]\label{movers}
+Along any linear extension of $P$ start at the bottom and add events
+one at a time. The set of proposers changing partners at an event is
+independent of the extension. Each event moves at least two proposers,
+and events moving a common proposer are comparable. Moreover, if
+$t=|P|$ then
+\begin{equation}\label{cost}
+ n+2t\le n+\sum_{p\in P}|\operatorname{mov}(p)|\le m-1.
+\end{equation}
+The same mover assertions hold for a lattice projected to any block on
+which its members are perfect permutations, counting just the events of
+the projection. One may reverse the order to use the other side.
+\end{lemma}
+\begin{proof}
+For one coordinate, the states at or beyond any attained nonbottom
+rank form an upward set closed under meet. Its least element is
+join-prime by the coordinatewise join rule and the least-element
+property. Hence that threshold is crossed exactly when a particular
+event is added. All thresholds of the coordinate are nested, so their
+events form a chain. A strict change of permutations alters at least
+two entries. The bottom uses $n$ pairs; each changed entry costs a new
+pair, since a row never returns to a partner it has left. All belong
+to $D-\{f\}$. Projection preserves the coordinate operations; on a
+block of permutations these operations again give a distributive
+lattice, with the same proof applied anew.
+\end{proof}
+
+\section{A sharp formula with certificates}\label{general}
+
+We specify the entire feasibility test. It uses data of polynomial
+size in $n$, not a list of the full stable set. Normalize the changed
+person to a proposer by interchanging sides if necessary.
+
+\paragraph{Checking the controls.}
+Check lists, budget, adjacency, the specified pairs and blocker sets;
+run DA from both sides on the restricted graphs. The common projected
+lists need be checked only once. Since $N$ uses neither transposed
+pair, equality of the full stable sets implies equality of $\alt(N)$.
+To test the former, a stable matching lost from A to B must contain
+$xz$ and have $y$ preferring $x$ to its assignment. The converse holds
+too: precisely this new blocking pair appears. In the reverse test pin
+$xy$ in B and test $z$.
+
+Here and below, to pin an allowed couple delete its endpoints. For
+each outsider preferred by either endpoint to its fixed mate along
+an allowed edge, require the outsider to get a partner strictly above
+that endpoint. Delete edges violating a requirement. Perfect stable
+residual matchings correspond exactly to perfect stable completions:
+the cutoffs prevent blocking with the couple, and any discarded edge
+is rejected by a constrained endpoint. If DA is imperfect there is no
+completion. Otherwise DA from the side opposite the outsider being
+tested gives that outsider its worst possible partner. This decides
+both loss tests, including cases when no stable completion exists.
+
+\paragraph{Poset test.}
+If $k<0$ there are no candidates.
+For each finite poset $P$ on $0\le t\le k$ elements labelled $1,\ldots,t$, allow a
+witness consisting of the controlled market data just described and
+$t+1$ marked permutations $T_0,T_i$ ($i\in P$) in $\fib$. For every
+$i$ require a proposer $u_i$ whose partner in $T_i$ is strictly worse
+for that proposer in B than in $T_0$ and in every $T_j$ with
+$j\not\ge i$. There is no condition on $j\ge i$. The $u_i$ need not
+be different. All these conditions, including membership of the
+marked permutations, are polynomially checkable.
+
+\begin{theorem}[Exact optimization]\label{exact}
+With the maximum of an empty family taken to be zero,
+\[
+ F(n,m)=\max\{I(P):P\text{ passes the poset test at }(n,m)\}.
+\]
+Use a budget inequality instead of equality for $F_{\le}$. For any
+$p\in P$, with induced subposets after deletion,
+\begin{equation}\label{rec}
+ I(\varnothing)=1,\qquad
+ I(P)=I(P\setminus\downarrow p)+I(P\setminus\uparrow p).
+\end{equation}
+\end{theorem}
+\begin{proof}
+For each ideal $J$ form the join of $T_0$ and the marks indexed by
+$J$. If $i\in J\setminus K$, then no $j\in K$ is above or equal to
+$i$, and $u_i$ distinguishes the two joins. Thus passing certifies
+\emph{at least} $I(P)$ changed alternatives, not necessarily an exact
+copy of their lattice. Conversely, for any positive instance take the
+actual event poset, its bottom and the events themselves as marks.
+By primality, $i$ is not below the join of the bottom and all
+$j\not\ge i$. Some proposer coordinate witnesses precisely the required
+separation. Lemma~\ref{movers} gives $t\le k$. Finally an ideal
+containing $p$ includes its downset and one omitting $p$ excludes its
+upset, proving \eqref{rec}.
+\end{proof}
+
+\paragraph{Finiteness and cost.}
+Use a topological numbering, enumerate subsets of the forward relations
+and retain transitively closed ones. The empty poset must be included.
+For each order the witness data require
+$O((n^2+nt)\log(n+1))$ bits besides the $O(t^2)$ order matrix:
+one profile, a forbidden graph, distinguished pairs, marked permutations
+and separating rows. One can test the existential condition by a finite
+search on these bits. Every check uses only polynomially many rank
+comparisons and DA proposals. Together with \eqref{rec} this gives,
+for example, a crude $2^{O(n^4)}$ time bound and polynomial space by
+depth-first evaluation without caching, measured in the market size
+$n$, not the bit length of $n$. This bound is not an improvement on
+naive enumeration as a worst-case runtime guarantee. The point is that
+feasibility need not list the exponentially many alternatives whose
+number it certifies. For a fixed order the feasibility test and the
+counting step are different problems.
+
+\paragraph{Recovering the exact poset for given data.}
+There is also a direct polynomial construction before the counting
+step. Use the blocker graph of $Q$ in B. If $g$ is absent the family
+is empty. Otherwise pin $g$ as above. A failed perfect DA test also
+means an empty family. Otherwise proposer DA gives the bottom. For each
+remaining allowed pair, pin it in turn in this residual market and run
+proposer DA again, retaining perfect outcomes with pins restored.
+Deduplicate and discard the bottom. What remains is exactly the event
+set. Indeed the least state realizing an exact partner is also least
+among those at or worse than that rank: meeting it with any such state
+still realizes the exact partner. Thus each nonbottom state obtained
+is a threshold event as in Lemma~\ref{movers}. Conversely, an event
+must raise some coordinate when added to its strict downset, hence is
+obtained for that coordinate. Order the retained states by proposer
+ranks. This construction and \eqref{rec} evaluate a fixed example;
+neither a polynomial bound for counting ideals nor a polynomial search
+for optimizing data is implied.
+
+\section{When movers are scarce}
+
+The pinned couple leaves at most $n-1$ moving proposers. We give some
+poset estimates that also apply to the projected lattices later.
+The support of a set of events is the union of their mover sets.
+An interval $[p,q]$ with $p<q$ needs at least three movers: it may be
+traversed consecutively by first taking the ideal
+$\downarrow q\setminus\uparrow p$. With just two movers there would
+be at most two permutations during at least two strict steps. Events
+incomparable across two sets force disjoint supports by
+Lemma~\ref{movers}.
+
+\begin{lemma}[Small supports]\label{smallmov}
+A lattice with $t\ge1$ events on at most five movers has at most $2t$
+states. With at most four movers it has at most
+$1+t+\lfloor t/2\rfloor$ states.
+\end{lemma}
+\begin{proof}
+Count ideals by their antichains of maximal elements. Three pairwise
+incomparable events already require six movers. The incomparability
+graph has no induced four-cycle: the two opposite comparable pairs
+would give two intervals, incomparable across the intervals by
+transitivity, needing six movers. Nor can there be a longer induced
+cycle. Take a minimal vertex $v$ among its vertices; its two neighbors
+are comparable, say $a<b$. The other neighbor $c$ of $a$ on the cycle
+is above $v$ and comparable with $b$. Then $c<b$ contradicts
+$v\parallel b$, and $b<c$ contradicts $a\parallel c$.
+Thus the graph is a forest with at most $t-1$ edges. If there are at
+most four movers, two neighbors of any vertex would be comparable and
+their interval disjoint in support from that vertex, needing at least
+five movers. The graph is then a matching. Counting the empty set,
+singletons and edges gives both claims.
+\end{proof}
+
+\begin{proposition}[First deficits]\label{deficits}
+If $t$ events have support of size at most $v$, then for
+$2t-v\ge j$, $j=1,2,3,4$, the ratio $I(P)/2^t$ is at most
+$3/4,5/8,1/2,7/16$, respectively.
+\end{proposition}
+\begin{proof}
+Use the comparability graph. Ideals correspond to independent sets,
+so the ratios multiply over connected components. For a component of
+size $c$ and support size $s$ call $2c-s$ its deficit. Supports of
+distinct components are disjoint, so the sum of deficits is at least
+$2t-v$. Isolated vertices have nonpositive deficit. A single edge
+has deficit at most one by the interval observation, and ratio $3/4$. A star on $c\ge3$ vertices
+has $c-1$ incomparable leaves, hence deficit at most two, and ratio
+$1/2+2^{-c}\le5/8$. A triangle has deficit at most three by the
+interval observation, and ratio $1/2$.
+
+A connected nonstar on at least four vertices contains a path on four
+vertices as a subgraph (consider a longest path). Its eight independent
+sets give ratio at most $1/2$. With at least five vertices attach one
+more vertex adjacent to the path. At least two of the eight independent
+sets contain the attachment vertex on the path, leaving at most $14$
+independent sets on five vertices. With exactly four vertices and
+deficit at least four, Lemma~\ref{smallmov} gives at most seven sets.
+This proves all the estimates for one nontrivial component.
+
+For two such components the product is at most $(3/4)^2$; if both
+are single edges they supply at most two deficit units. Otherwise the
+product is at most $(3/4)(5/8)$. To supply four units either both
+components have size at least three or one has deficit at least three;
+the product is then at most $\max\{(5/8)^2,(3/4)(1/2)\}$. Three or
+more nontrivial components cost at least as much as three single edges,
+with $(3/4)^3<7/16$.
+\end{proof}
+
+A component can be considered by itself here: hold every other
+component at its bottom ideal and vary just this one.
+Take $v=n-1$. For $t=k$ this proves the upper bounds in
+\eqref{ratios}; for $t<k$ even $2^t$ suffices except possibly at
+$d=4,t=k-1$, where the deficit is still at least two. The sparse
+bound $2^k$ itself holds for every $m\ge n+1$.
+
+\section{Why there must be two blocks}\label{blocks}
+
+Suppose from now on that $\fib$ is nonempty, and work in B. Choose
+$T\in\fib$. Mark everyone who likes $N$ at least as much as $M$.
+Every $M$-pair has a mark by stability of $N$ on $H$. Every $T$-pair
+has at most one: two marked people would both prefer $T$ to $M$, yet
+the only blocker of $M$ is $e\notin D$. Thus there are exactly $n$
+marks, one per $M$-pair. No pair is unchanged from $M$ to $N$.
+Call the marked people winners $W$ and the others losers $L$. Each
+winner ranks $T$ above $N$ above $M$, and every loser ranks $M$ above
+$T$ above $N$, since otherwise its $T$-pair would block $M$. This
+holds for every $T\in\fib$.
+
+All winner--winner pairs are in $H$: a forbidden one would block both
+$N$ and $M$. The matching $N$ must use $e$, else it would be stable on
+$H-e$ and thus equal to $M$. The only winner--winner pair in $N$ is
+$e$, and exactly one pair joins two losers. Group the diagonal pairs
+of $M$ by which side has the winner, giving blocks of sizes $a,b$ with
+$a+b=n$. All mixed (winner--loser) pairs are internal to a block, as
+are all pairs in $T$. Within each block write $W_iL_i$ for a diagonal,
+call the loser in the loser--loser pair of $N$ the \emph{root} $L_0$,
+and call the winner on $e$ terminal. The mixed pairs of $N$ define
+arrows $i\to j$ for $W_iL_j$. They form a path from index $0$ to the
+terminal index (possibly a single vertex), and disjoint cycles of
+length at least two. Each block has size at least three: at size one
+there is no off-diagonal permutation, and at size two the only one
+uses a mixed pair of $N$.
+
+\begin{lemma}[The opening is internal]\label{internal}
+The outcome $Q$ uses $e$ and $f$, and $f$ is mixed, disjoint from $e$.
+Its block, which also contains $g$, has size at least four.
+\end{lemma}
+\begin{proof}
+Every stable outcome on $H+h$ uses $h$: otherwise it equals $N$, which
+$h$ blocks. In $Q$ every loser is below $M$, being below $T$. Hence
+every winner is above $M$ by stability against the diagonal pairs.
+The only possible winner--winner pair is $e$.
+
+We need a consequence of uniqueness on $G=H-e$. No block can have the
+following property: every loser has, in at least one of $N,Q$, a mixed
+pair in $G$. Indeed, have each loser in that block select its favorite
+winner in $G$ who prefers it to the diagonal. Such a choice exists
+by the property, and the loser likes it at least as much as the
+partner in the witnessing matching ($N$ or $Q$). Direct an arrow from
+the loser's index to the selected winner's index. A directed cycle
+would give a second stable matching on $G$: change just that cycle of
+$M$ to the selected pairs. Changed winners improve, and changed losers
+cannot form a mixed blocker by their choice rule. For a potential
+loser--loser blocker the changed loser would prefer the outsider to
+its witnessing partner. Stability of the witnessing matching makes
+the outsider prefer its own witnessing partner to this loser; it likes
+its unchanged diagonal even more. All other potential blockers are
+excluded by stability of $M$ on $G$. This proves the consequence.
+
+If $Q$ omits $e$, it has only mixed pairs, so the block away from $f$
+contradicts the consequence. With $e$ present, $Q$ has one loser--loser
+pair. If that pair is $f$, it differs from the one in $N$; in a block
+whose endpoint changes, every loser has the required mixed witness.
+Hence $f$ is mixed. The pair $g$, sharing an endpoint with $f$ and
+belonging to $T$, lies in the same block.
+
+At size three, a singleton path with a two-cycle permits no permutation
+avoiding $M,N$: both cycle rows would need the root. On a path
+$0\to1\to2$ the only such permutation is $(2,0,1)$ in winner order;
+the only remaining mixed slot is $W_2L_0$, touching $e$. Since $T$
+avoids $f$ the block of $f$ cannot have size three.
+\end{proof}
+
+\section{The upper end of the budget}\label{spares}
+
+Call an edge of $H$ a \emph{spare} if outside $M,N$ and the
+winner--winner rectangle. We prove that at least $n-4$ spares are
+necessary. This uses perfection for the other single openings, not
+just the chosen one.
+
+Orient the sides locally: in a chosen block the winners are proposers.
+The opposite root $r=N(L_0)$ is then a proposer too. For each proposer
+$p$, among its neighbors in $H$ who would prefer $p$ to their partner
+in $N$, choose its own favorite $w(p)$, when this set is nonempty.
+Draw the arrow
+\[
+ p\longrightarrow \sigma(p)=N(w(p)).
+\]
+These arrows are acyclic. On a cycle, replacing the corresponding
+pairs of $N$ by $p w(p)$ would improve all changed receivers.
+An unchanged proposer cannot block, and a changed one would have
+chosen any preferred willing blocker instead. This contradicts
+uniqueness on $H$.
+Every winner of the chosen block has an arrow: its diagonal partner is
+willing. Its choice, at least as good as the diagonal, cannot be a
+winner, since such a pair would block $M$ and $e$ is already in $N$.
+Consequently all these winners point to one another or to $r$, and
+all their paths reach $r$.
+
+\begin{lemma}[A displaced loser]\label{displaced}
+Let $W_i$ be nonterminal with $i\ne0$. If $h=W_iL_0\in D$, in the
+outcome $X$ on $H+h$ the loser $N(W_i)$ is strictly worse off than
+in $N$.
+\end{lemma}
+\begin{proof}
+Compare $X$ with $N$ after deleting common pairs. The pair $h$ is
+used and gains at both ends. Every other changed $X$-pair has at most
+one gain by stability of $N$, and every changed $N$-pair has at least
+one gain by stability of $X$. Thus if both ends of $W_iN(W_i)$ gain,
+all other changed $N$-pairs and all changed $X$-pairs except $h$ split
+their votes. Write $J$ for the worsened proposers. Then $r\in J$,
+since its old partner $L_0$ gains.
+
+For $p\in J$, its new partner is willing, so $w(p)$ exists and is at
+least as good for $p$. That receiver gains in $X$: if not assigned to
+$p$, it must prefer its new partner even to $p$ by stability of $X$.
+Hence $\sigma(p)\in J\cup\{W_i\}$, as $W_i$ is the sole proposer on
+a doubly gaining $N$-pair. Acyclicity forces a path from $r$ to $W_i$,
+contradicting the path from $W_i$ to $r$. The displaced loser changed
+partners, so the only remaining possibility is a strict loss.
+\end{proof}
+
+\begin{proposition}[Spare count]\label{sparecount}
+A positive gap with block sizes $a,b$ requires
+\begin{equation}\label{cap}
+ m\le n^2-3n+5-ab.
+\end{equation}
+\end{proposition}
+\begin{proof}
+In each block charge one spare for every nonterminal $i\ne0$. If
+$h_i=W_iL_0$ belongs to $H$, charge $h_i$ itself. Otherwise charge the
+pair assigned to $v_i=N(W_i)$ upon opening $h_i$. It is a spare by
+Lemma~\ref{displaced}: the loser is below $N$, hence not on its
+diagonal, and does not use $h_i$. Within each block these charges are
+distinct since their loser endpoints are either the root (different
+$h_i$) or distinct nonroots. Only loser--loser spares can be charged
+twice. We show that each duplicate is offset in the total by an
+uncharged spare.
+
+Fix the first block as the chosen one and use its orientation and
+arrows throughout. If a spare is charged by both blocks, both ends
+rank it below $N$. In the first block's opening $h_i$ charging this
+spare, the new matching thus has a doubly losing pair as well as the
+doubly gaining $h_i$. By the vote count of Lemma~\ref{displaced},
+all changed $N$-pairs split votes, and every other changed new pair
+splits votes too. Let $v$ be the second block's loser on the doubled
+spare. The worsened proposers $J$ again include $r$, and now
+$\sigma(J\setminus\{v\})\subseteq J$ by the same willing-partner
+argument. Thus the unique forward path from $r$ reaches $v$.
+This segment contains only second-block losers: if it entered the
+first-block winners it would have to return to $r$.
+
+If there are $u>0$ duplicates, take the longest of these segments.
+Write it $r=p_0\to p_1\to\cdots\to p_\ell$; it includes all $u$
+distinct endpoints $v$. Each arrow $p_{j-1}\to p_j$ uses the distinct
+second-block mixed spare $p_{j-1}N(p_j)$: the winner $N(p_j)$ prefers
+$p_{j-1}$ to its $N$-partner and so this is not a diagonal. Only
+second-block charges can use these spares.
+
+Write $a_j=p_{j-1}N(p_j)$ for the spare of arrow $j$. Here is an
+explicit injection. For a doubled spare ending at $p_t$ with
+$t<\ell$, assign it $a_{t+1}$. This is uncharged: its nonroot loser
+$p_t$ already accounts for the doubled spare and cannot be the target
+of another displaced-loser charge. For the doubled spare ending at
+$p_\ell$ assign $a_1$ if uncharged. Otherwise $a_1$ was charged as
+a direct request $W_iL_0$ in the second block. Then $p_1=N(W_i)$
+cannot be a doubled endpoint: that request was already available,
+so no displaced-loser charge was made at $p_1$. In particular
+$\ell\ge2$, and $a_2$ is uncharged for the same reason. Assign $a_2$
+instead. Its tail is not a doubled endpoint, so the images are distinct.
+
+There are at least $(a-2)+(b-2)=n-4$ indices to charge. The union of
+$M,N$ and the winner rectangle contains $2n+ab-1$ edges, so adding
+the required spares proves \eqref{cap}.
+\end{proof}
+
+Since $a,b\ge3$, $ab\ge3(n-3)$. This gives the upper endpoint in
+\eqref{range}. The lower endpoint follows from \eqref{cost} and the
+size threshold from Lemma~\ref{internal}.
+
+\section{The small-size upper bounds}
+
+Call the block containing $f,g$ the first block. Project $\fib$ to
+each block, writing $c$ for the number of distinct permutations in a
+projection and $r$ for the size of its support (union of pairs) minus
+the block size $s$. The product of the two $c$'s bounds $|\fib|$;
+independence is not assumed. The two $r$'s sum to at most $m-n-1$.
+In each projection there are at most $\lfloor r/2\rfloor$ events by
+Lemma~\ref{movers}.
+
+The mask of internal pairs avoiding $M,N$ has size $(s-1)^2$.
+In the first block $g$ is pinned. Its row and column each have at least
+$s-2$ slots in the mask, and all others in that row or column are
+unusable. Thus the support size there is at most
+$(s-1)^2-2(s-3)$. For $s=4,5,6$ this gives $r\le3,7,13$ respectively,
+on at most $3,4,5$ movers. By Lemma~\ref{smallmov} the corresponding
+bounds on $c$ are $2,5,12$. In the other block size three gives one
+permutation by Lemma~\ref{internal}, and size five gives $r\le11$
+and $c\le10$.
+
+For the other block of size four one needs $c\le3$, with $c=3$
+requiring $r\ge5$. Here is the entire mask calculation. Label the path
+consecutively from 0, then any cycle consecutively. With $u$ vertices
+in the path, the permutations avoiding the diagonal and the arrows
+are as follows, in winner order:
+\[
+\begin{array}{c|l}
+u&\text{permutations}\\\hline
+1&1302,\ 2310,\ 3012\\
+2&2301,\ 2310,\ 3201,\ 3210\\
+4&2301,\ 2310,\ 3012 .
+\end{array}
+\]
+These lists result by assigning distinct columns excluding $i$ and
+its successor, if present, in each row $i$. In the first and last
+lines all three permutations together use nine edges. In the middle
+line any three fill two squares, from rows $0,1$ to columns $2,3$ and
+vice versa. All eight pairs would be forbidden. But then changing
+just diagonals $2,3$ of $M$ to the corresponding two-cycle of $N$
+would be stable on $H-e$. Both changed winners improve. No mixed
+edge can block, since the links across the squares are forbidden and
+the old diagonals are rejected by the winners. Any loser--loser
+blocker would also block $N$, since the opposite loser now has its
+preferred diagonal. This contradicts uniqueness.
+
+At size seven only $(a,b)=(4,3)$ occurs in first-block order. At size
+eight the possibilities are $(4,4),(5,3)$. The latter gives at most
+five. The former gives at most six, requiring at least $2+5$ excess
+edges to attain six and excluded by \eqref{cap} at $m=30$. These
+estimates and $2^k$ give the claimed upper bounds.
+
+At size nine, $(6,3)$ gives at most twelve and is the only possibility
+above $m=39$ by \eqref{cap}. The split $(5,4)$ gives at most fifteen;
+if $m\le19$ and the second factor is three, the first has $r\le4$,
+hence at most four states. For $(4,5)$ with first factor two the
+second has $r\le m-12$, hence at most six states for $m\le19$ and
+eight for $m\le21$ by Lemma~\ref{smallmov}. With first factor one
+the product is at most ten. Together with $2^k$ and the global
+product bound of twenty this proves all remaining upper bounds in
+the small table.
+
+\section{Controlled constructions}\label{construct}
+
+Use blocks of sizes $a\ge4,b\ge3$, indexed separately from 0.
+Winners are proposers in the first block and receivers in the second.
+Let $M$ be diagonal, and form $N$ from the two last winners paired by
+$e$, the two roots paired together, and the shifts $W_iL_{i+1}$ for
+$i<s-1$ in each block of size $s$.
+
+\subsection*{Tracks and padding}
+In each block choose a \emph{track}: a sequence of permutations from
+winners to losers avoiding the diagonals and shifts. Consecutive
+permutations must be distinct; no row may return to a column it has left. Write $T$ for the union of the two tracks'
+pairs. In the first block $W_1$ has one fixed track mate, giving $g$;
+$W_2$ starts at $L_0$. Set $f=W_1L_0$ in this block. Initially forbid
+$T\cup\{f\}$. One may pad with any unused mixed pairs outside $M,N$
+and any loser--loser pairs except the roots together and
+\begin{equation}\label{reserve}
+ L_j\text{ in either block paired with the opposite root},\qquad
+ 2\le j<s.
+\end{equation}
+The reserve in \eqref{reserve} has exactly $n-4$ pairs. Thus every budget from
+$|T|+1$ to the right side of \eqref{cap} is available.
+
+Use these tiers in decreasing preference, appending unspecified tails
+in fixed index order:
+\[
+\begin{array}{c|cccc}
+ &\text{first}&\text{second}&\text{third}&\text{fourth}\\\hline
+ W&D&N&M&\text{rest}\\
+ L&M&D&N&\text{rest}
+\end{array}
+\]
+Within $D$ list track partners in chronological order for winners and
+reverse chronological order for losers. Put pads after track partners.
+At $L_0$ in the first block put $f$ after all track partners, before
+pads. At $W_1$ use $f,g$ followed by pads in profile A, and $g,f$
+followed by pads in B.
+
+\begin{lemma}[Controls of the template]\label{template}
+These data satisfy all controls. In A there is no unanimous alternative
+to $Q$; in B every unanimous alternative to $N$ survives at $Q$.
+\end{lemma}
+\begin{proof}
+On $H-e$ repeated mutual first choices force the diagonals from the
+last indices down. Only $e$ blocks $M$: each mixed or loser--loser
+pair meets a loser who ranks the diagonal first. On $H$, $e$ is
+mutually first; then descending shifts are forced, then the two roots.
+The tiers give $B(N)=D$.
+
+Every opening $h$ must be used, else the outcome would be $N$, which
+$h$ blocks. Delete its two endpoints. In the residual graph we show
+unique perfection by mutual first choices. This suffices since DA
+gives a stable outcome and any such outcome must use $h$.
+For a mixed opening $h=W_iL_j$ in a block of size $s$, if $i<s-1$
+force $e$ and all shifts in the opposite block. If $i=s-1$ force
+all diagonals in that opposite block instead. For the affected block
+use the following descending runs, ignoring empty ranges:
+\begin{itemize}
+\item If $j<i$, take shifts $s-2$ down to $i+1$, then shifts $i-1$
+down to $j$, then diagonals $j-1$ down to 0. If $i<s-1$, match the
+remaining $L_{i+1}$ to the opposite root, allowed by \eqref{reserve}.
+\item If $j>i+1$, take shifts $s-2$ down to $j$, diagonals $j-1$
+down to $i+1$, and shifts $i-1$ down to 0, then pair the roots.
+\end{itemize}
+In each shift the loser's diagonal winner has gone; in each diagonal
+the winner's shift partner has gone. For a loser--loser opening, force
+$e$ first. If $L_j$ has been removed in a block, force shifts $s-2$
+down to $j$ and diagonals $j-1$ down to 0. This also works when
+$j=0$. Thus all single openings have the required outcomes.
+
+In either full profile $W_2$ has $L_0$ as first choice in the first
+block, and $L_0$ prefers $W_2$ to $W_1$. Therefore in every full stable
+matching $L_0$ has someone better than $W_1$. The pair $f$ can neither
+occur nor block there, so stability transfers both ways under the
+transposition. The projected lists and $\alt(N)$ also agree.
+
+To understand the alternatives, the initial track permutations in
+both blocks together are a full stable matching. They improve on $N$,
+so only pairs of $D$ need testing. Winners receive their first track
+partners, pads are inferior, and $L_0$ rejects $f$. No pad can occur
+in any full stable matching: both endpoints would strictly gain at
+this initial matching, contrary to the vote split. Hence every member
+of $\alt(N)$ uses only $T$, and in particular contains $g$.
+
+For $Q$ replace $W_1L_2$ and the root pair of $N$ by $f$ and $L_2$
+with the opposite root. In A, $W_1$ has its full favorite. In B, every
+member of $\alt(N)$ improves on $Q$ even at the two endpoints of $f$
+and the two newly paired losers. Conversely any improvement uses only
+$D$ and thus improves on $N$. This proves the lemma.
+\end{proof}
+
+\subsection*{Counting track choices}
+Every step changes at least two rows, since consecutive permutations
+are distinct. Put each step before every later step with which it
+shares a changed row, and take the transitive closure. Each ideal of this order
+gives a distinct stable choice on the track support. Indeed execute
+its steps first in a linear extension. Consecutive incomparable steps
+can be interchanged: they permute disjoint sets of rows, hence also
+disjoint sets of the columns currently held there. This preserves all
+individual histories. Such interchanges suffice, by bringing each next
+required step to the front of the remainder. At any cut, an unused
+track edge that occurred earlier is rejected by the loser and one that
+occurs later by the winner. Distinct ideals differ on the number of
+changes of some row (its steps form a chain), hence give distinct
+permutations. Choices combine across the two blocks, and neither pads
+nor $f$ can block. Thus the product of the two ideal counts is a lower
+bound. We have not assumed that all perfect matchings of the support
+are stable.
+
+Here are the tracks. A word gives columns in row order; a prefix of
+$j$ steps includes the initial word and $j$ more. The last column
+counts ideals at successive prefixes, including zero steps.
+\begin{center}
+\small
+\begin{tabular}{cll}
+\toprule
+ & words & choices\\\midrule
+$A_4$ & \texttt{2301 2310} & $1,2$\\
+$A_5$ & \texttt{24013 34012 34102 34120} & $1,2,4,5$\\
+$A_6$ & \texttt{230514 530214 531204 534201 534021 435021 435120}
+ & $1,2,4,6,8,10,12$\\
+$B_3$ & \texttt{201} & $1$\\
+$B_4$ & \texttt{2301 2310 3012} & $1,2,3$\\
+$B_5$ & \texttt{20413 24013 34012 34102 43102 43120} & $1,2,4,6,8,10$\\
+$B_6$ & \texttt{201534 501234 531204 351204 351024 354021} & $1,2,4,5,7,14$\\
+\bottomrule
+\end{tabular}
+\end{center}
+For clarity, the two-digit strings below denote the swapped row
+indices in the longer tracks:
+\[
+\begin{array}{c|l}
+ A_5&04,23,34\\
+ A_6&03,24,25,34,02,35\\
+ B_5&12,04,23,01,34\\
+ B_6&03,14,01,34,25 .
+\end{array}
+\]
+For $A_6$ and $B_5$ each prefix after the first step adds just one
+new incomparable pair per step and has no three-element antichain;
+for $B_6$ the first four steps are two incomparable pairs in series
+and the last step is independent. For $A_5$ the third step follows
+both others. In $B_4$ the second step is a three-cycle following the
+first. Each step costs two additional forbidden edges except this
+three-cycle, which costs three.
+
+Two convenient enlargements will be used. On an even second block of
+size $s\ge6$, start with $i\mapsto i-2\pmod{s}$ and independently swap
+rows $i,i+1$ for each even $i$. These are disjoint squares avoiding
+all diagonals and shifts. Denote the resulting track by $S_s$.
+Alternatively, extend a given track of size $s\ge4$ by two rows and
+two columns. Rename old columns $s-1,s-2$ as $s,s+1$ respectively;
+give the two new rows the freed columns $s-1,s-2$, and finally swap
+them. The old last row could not use column $s-1$, so it cannot now
+use its new shift. All other exclusions also persist. This adds one
+independent square, costs two excess edges, and doubles the count.
+In a first block it preserves the fixed row and the first choice of
+$W_2$. Write $E_s(C)$ for repeated extension of a track $C$ to size $s$.
+
+\subsection*{Attainment}
+Write $C[j]$ for $j$ steps of track $C$, stopping at the end if $j$
+is larger. For $n\ge10$ and $d\le0$ use $A_a$ with $a=4$ for even
+$n$ and $a=5$ for odd $n$, together with $S_{n-a}$. Take the first
+$k$ independent swaps, using up to $a-3$ from the first block and the
+rest from the second. This gives $2^k$ choices; in particular at
+$(100,200)$ it uses 49 squares. For the remaining columns of
+\eqref{ratios} use
+\[
+\begin{array}{c|cc|c}
+ d &\text{first block}&\text{second block}&\text{product}\\\hline
+ 1&A_5[2]&E_{n-5}(B_5[3])&4\cdot6\cdot2^{(n-10)/2}\\
+ 2&A_5&S_{n-5}&5\cdot2^{(n-5)/2}\\
+ 3&A_5[2]&E_{n-5}(B_5[4])&4\cdot8\cdot2^{(n-10)/2}\\
+ 4&A_5[2]&E_{n-5}(B_6)&4\cdot14\cdot2^{(n-11)/2} .
+\end{array}
+\]
+These tracks use $2k$ excess edges beyond the initial permutations;
+add $f$ and one pad if needed. Their products equal the upper bounds.
+Beyond these columns take the second block $B_3$ and extend $A_5$
+for even $n$, $A_6$ for odd $n$, to size $n-3$. The excess costs are
+$n-2$ and $n+3$ respectively, within the remaining budgets. Padding
+reaches $\bcap(n)$ by \eqref{cap}, proving positivity throughout,
+without asserting optimality of these last products.
+
+For the smaller sizes use the following pairs of tracks and pad to
+the exact budget:
+\begin{center}
+\begin{tabular}{ccll}
+\toprule
+$n$ & $m$ & first & second\\\midrule
+7 & $8$--$21$ & $A_4[k]$ & $B_3$\\
+8 & $9$--$14$, $16$--$29$ & $A_4[k]$ & $B_4[\max(0,k-1)]$\\
+8 & $15$, $30$ & $A_5$ & $B_3$\\
+9 & $10$--$39$ & $A_4[k]$ & $B_5[\max(0,k-1)]$\\
+9 & $40$--$41$ & $A_6$ & $B_3$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the size-eight row with $B_4$, the three-cycle first enters at
+$m=16$, when the excess budget is seven. The two rows ending at
+$29$ and $39$ reach precisely their block-specific caps; the final
+budgets require the more unequal splits. This completes the proof of
+Theorem~\ref{main}.
+
+\section{Equality at the first losses}
+
+\begin{corollary}
+For $n\ge10$ in \eqref{range} and $d\le2$, the actual event poset of
+every maximizing changing family has $k$ events. For $d\le0$ this
+poset is an antichain. For $d=1$ its only nontrivial component is a
+two-element chain. For $d=2$ its only nontrivial component consists
+of two incomparable events and a common predecessor or a common
+successor. Both orientations occur if the changed list may be on either
+side of the market.
+\end{corollary}
+\begin{proof}
+All three values exceed $2^{k-1}$, forcing $t=k$. Introducing a new
+comparability $p<q$ strictly decreases the number of ideals: the old
+principal ideal of $q$ is lost. An antichain attains the full power
+of two, and a single comparability retains exactly three quarters.
+At deficit two a single comparability is impossible: the two-element
+interval and $k-2$ isolated events need at least $3+2(k-2)$ movers.
+Two disjoint comparabilities retain only $9/16$ of all subsets,
+and two in series at most $1/2$. A common predecessor or successor
+retains $5/8$, so no further comparability is possible at equality.
+Attainment was proved above. Interchanging market sides preserves
+the controls and reverses the lattice order by the vote split, giving
+the dual event poset (complementation sends ideals to filters).
+\end{proof}
+
+In general one must allow \emph{fewer} than $k$ events in
+Theorem~\ref{exact}. At $(7,12)$ the maximum is two and $k=2$.
+Every two-element poset has at least three ideals, so restricting to
+exactly $k$ would incorrectly give zero.
+
+\section{An additional estimate for dense budgets}
+
+As a separate consequence of Xu's two upper bounds
+\cite[Theorems 1.1 and 1.2]{xu}, in the positive range
+\[
+ F(n,m)< (2078/625)^{n-1},\qquad F(n,m)\le 2^{(m-2)/4}.
+\]
+These are estimates, not claims of equality. To see why the bounds
+for \emph{complete} markets apply, pin $g$ in the blocker graph of
+$Q$ in B and use the residual market of Section~\ref{general}.
+It has a perfect stable matching when $\fib\ne\varnothing$. Append
+every missing partner below all retained partners on both sides,
+ordering the appended names by index. Each original perfect stable
+matching remains stable. From any stable matching after completion,
+deleting the appended pairs leaves a stable matching on the old lists:
+any retained blocking pair would have blocked before deletion too.
+By perfection invariance, no appended pair was used. Hence this
+complete market of size $n-1$ has exactly $|\fib|$ stable matchings.
+All its stable pairs belong to $D-\{f,g\}$, giving at most $m-2$.
+Xu's bounds in terms of market size and stable-pair count apply.
+
+For a fixed split $(a,b)$ the mask calculation further bounds the
+number of residual stable pairs by $(a-1)^2-2(a-3)-1+(b-1)^2$.
+If $b=3$ its unique projected permutation fixes another three couples.
+Pinning those as well gives
+\[
+ |\fib|< (2078/625)^{n-4},\qquad |\fib|\le 2^{(m-5)/4}.
+\]
+This last assertion concerns that split only. It applies to $F(n,m)$
+when $m>n^2-7n+21$: both block sizes at least four would imply
+$ab\ge4(n-4)$, contradicting \eqref{cap}. For comparison, at $(9,22)$
+the split $(6,3)$ is possible but its estimate $2^{17/4}<20$ cannot
+bound the maximum, attained at $(4,5)$.
+
+\paragraph{Scope and reproducibility.}
+The accompanying \href{\repo}{code} constructs the profiles, verifies
+controls, extracts the event poset of a given example and counts its
+ideals. The proofs of the explicit bounds do not depend on a
+computational search. Outside the evaluated ranges, simplifying the
+optimization of Theorem~\ref{exact} remains a separate problem.
+
+\begin{thebibliography}{9}
+\bibitem{bgm} R.~A. Brualdi, J.~L. Goldwasser and T.~S. Michael,
+\href{https://doi.org/10.1016/0097-3165(88)90019-2}{Maximum permanents of matrices of zeros and ones},
+J. Combin. Theory Ser. A 47 (1988), 207--245.
+\bibitem{ep} D.~Eppstein,
+\href{https://arxiv.org/abs/2010.09230}{The graphs of stably matchable pairs},
+arXiv:2010.09230.
+\bibitem{gs} D.~Gale and L.~S.~Shapley,
+College admissions and the stability of marriage,
+Amer. Math. Monthly 69 (1962), 9--15.
+\bibitem{il} R.~W. Irving and P.~Leather,
+\href{https://doi.org/10.1137/0215048}{The complexity of counting stable marriages},
+SIAM J. Comput. 15 (1986), 655--667.
+\bibitem{first} A.~W. Jung,
+\href{\repo/tree/main/preprints/One-more-pair-December-21-2026}{One more pair: Blocking pairs versus unanimous improvements in stable matching},
+research preprint, Dec.~21, 2026.
+\bibitem{second} A.~W. Jung,
+\href{\repo/tree/main/preprints/The-second-opening-December-22-2026}{The second opening: One hidden preference and a sharp welfare gap},
+research preprint, Dec.~22, 2026.
+\bibitem{xu} H.~Xu,
+\href{https://arxiv.org/abs/2612.30765}{Counting stable matchings: One-sided entropy and sharp stable-pair bounds},
+arXiv:2612.30765.
+\end{thebibliography}
+\end{document}

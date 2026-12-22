@@ -1,0 +1,21 @@
+Python 3.13.13
+ideal recurrence: 300 random posets plus 120-antichain and 40-chain
+direct permutation checks: 800 markets, 800 pins, 800 loss tests
+all track prefixes: ideal counts and directly enumerated stable sets agree
+size-four masks: all three lists reproduced
+n <= 9: all exact/at-most table entries, 68 positive witnesses with direct counts
+10 <= n <= 20: 214 explicit positive budgets and 33 additional lower witnesses
+n=  7 m= 21  exact=2               at-most=2
+n=  8 m= 29  exact=6               at-most=6
+n=  8 m= 30  exact=5               at-most=6
+n=  9 m= 39  exact=20              at-most=20
+n=  9 m= 40  exact=12              at-most=20
+n=  9 m= 41  exact=12              at-most=20
+n= 10 m= 21  exact=24              at-most=24
+n= 10 m= 23  exact=32              at-most=32
+n= 11 m= 24  exact=40              at-most=40
+n= 11 m= 26  exact=56              at-most=56
+n=100 m=200  exact=562949953421312 at-most=562949953421312
+n=100 m=201  exact=844424930131968 at-most=844424930131968
+invalid budgets, tracks, orders, certificate and control data rejected
+All finite checks passed.

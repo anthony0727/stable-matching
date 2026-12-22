@@ -1,0 +1,9 @@
+{"n": 6, "m": 14, "fixed": false, "status": "exact", "lower": 0, "upper": 0, "checks": 2, "cuts": 16}
+........
+----------------------------------------------------------------------
+Ran 8 tests in 1.073s
+
+OK
+fixed 7 12 exact (2, 2) pred (0,) rows (2,) reason None
+fixed 8 15 exact (5, 5) pred (0, 0, 3) rows (3, 1, 2) reason None
+fixed 7 12 unknown (1, 4) pred () rows () reason check limit

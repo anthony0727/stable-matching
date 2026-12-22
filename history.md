@@ -1,5 +1,15 @@
 # Release history
 
+## December 22, 2026 · One hidden comparison
+
+[The budget problem](preprints/One-hidden-comparison-December-22-2026/README.md)
+extends the two-profile example to arbitrary market sizes. It gives
+the exact range of budgets permitting a gap, explicit sharp values in
+the stated ranges, and an exact finite search for all remaining budgets.
+Includes [construction checks](preprints/One-hidden-comparison-December-22-2026/results.txt),
+an [independent enumeration](preprints/One-hidden-comparison-December-22-2026/enumerate_full.py)
+and [optional optimization](preprints/One-hidden-comparison-December-22-2026/EXACT.md).
+
 ## December 22, 2026 · Collection name
 
 The repository is now **stable-matching**. It collects related research on

@@ -2,6 +2,7 @@
 
 import json
 import subprocess
+from collections import deque
 from importlib import import_module
 from pathlib import Path
 
@@ -42,6 +43,45 @@ def cascades():
                     result[stage] = dict(assignment=assignment(pairs, n),
                                          blockers=sorted(market.score(pairs)))
                 yield 'cascade', args, result
+
+
+def chain(n):
+    """Trace DA from scratch on the opened graph, with P0 last in the queue."""
+    market = one_edge.witness(n, 2*n, 0)
+    free = deque([*range(1, n), 0])
+    remaining = [iter(row) for row in market.P]
+    held = [-1] * n
+    events = []
+    while free:
+        p = free.popleft()
+        for r in remaining[p]:
+            if (p, r) not in market.H:
+                continue
+            incumbent = held.index(r) if r in held else -1
+            rank = market.R[r].index
+            evicted = -1
+            if incumbent == -1 or rank(p) < rank(incumbent):
+                evicted = incumbent
+                if evicted != -1:
+                    held[evicted] = -1
+                    free.append(evicted)
+                held[p] = r
+            events.append(dict(p=p, r=r, evicted=evicted, held=held.copy()))
+            if held[p] != -1:
+                break
+    before, after = market.run()
+    assert events[n-2]['held'] == [-1] + assignment(before, n)[1:]
+    assert events[-1]['held'] == assignment(after, n)
+    return events
+
+
+def replays():
+    for n in (4, 8, 12):
+        yield 'chain', (n,), chain(n)
+    for n in (12, 24, 100):
+        for d in range(1, n//2 - 1):
+            _, layers = frontier.witness(n, 2*n, d)
+            yield 'layers', (n, d), [assignment(layer, n) for layer in layers]
 
 
 def squares():
@@ -100,7 +140,7 @@ vm.runInContext(fs.readFileSync('./docs/engine.js', 'utf8'), page);
 for (const name of ['cascade', 'squares', 'options', 'opening']) {
     assert.equal(vm.runInContext('typeof Engine.' + name, page), 'function');
 }
-const cases = JSON.parse(fs.readFileSync(0, 'utf8'));
+const [cases, replays] = JSON.parse(fs.readFileSync(0, 'utf8'));
 for (const [name, args, expected] of cases) {
     const api = ['ceiling', 'interval', 'gap'].includes(name) ? Bounds : Engine;
     const want = name === 'gap' && expected !== null ? BigInt(expected) : expected;
@@ -112,10 +152,30 @@ for (const [name, args, expected] of cases) {
     }
 }
 console.log(`PASS: ${cases.length} visual checks`);
+
+const Replay = require('./docs/replay.js');
+vm.runInContext(fs.readFileSync('./docs/replay.js', 'utf8'), page);
+const browserReplay = vm.runInContext('Replay', page);
+for (const [name, args, expected] of replays) {
+    const label = `Replay.${name}(${args})`;
+    assert.deepEqual(Replay[name](...args), expected, label);
+    // Bring browser arrays into this realm for strict prototype comparison.
+    assert.deepEqual(structuredClone(browserReplay[name](...args)), expected, `browser ${label}`);
+}
+for (const api of [Replay, browserReplay]) {
+    for (const n of [3, 6, 24, '4', undefined]) {
+        assert.throws(() => api.chain(n));
+    }
+    for (const args of [[8, 1], [12, 0], [12, 5], [24, 11], [100, 49], [12, 1.5],
+                        ['12', 1], [12, '1'], [12]]) {
+        assert.throws(() => api.layers(...args));
+    }
+}
+console.log(`PASS: ${replays.length} replay cases`);
 """
 
 
 if __name__ == '__main__':
     cases = [*cascades(), *squares(), *openings(), *bounds()]
     subprocess.run(['node', '-e', NODE], cwd=Path(__file__).resolve().parent,
-                   input=json.dumps(cases), text=True, check=True)
+                   input=json.dumps([cases, list(replays())]), text=True, check=True)

@@ -199,7 +199,11 @@ not estimates of prevalence in larger markets.
 
 [Explore all five studies](https://anthony0727.github.io/stable-matching/).
 To work offline, open [docs/index.html](../docs/index.html) from a complete
-checkout. No build or server is required. The older self-contained
+checkout. No build or server is required. The first tab replays the
+construction. Use the second tab to inspect the numbers, run the examples
+or change the parameters. Space pauses the replay; the left and right
+arrows step through it. The information button links to the proofs.
+The older self-contained
 [demo.html](../demo.html) also works as a single download.
 
 From the repository root, with Python 3.13 and Node.js 22 on PATH:
@@ -207,6 +211,7 @@ From the repository root, with Python 3.13 and Node.js 22 on PATH:
 ```sh
 python3.13 -B check_visuals.py
 # PASS: 65852 visual checks
+# PASS: 65 replay cases
 ```
 
 [The checker](../check_visuals.py) compares the JavaScript with the
@@ -219,5 +224,10 @@ manuscripts’ Python constructions, using only the standard libraries.
 | [Hidden comparison](https://anthony0727.github.io/stable-matching/#budgets) | [budget.py](../preprints/One-hidden-comparison-December-22-2026/budget.py): all budgets for sizes 1–12, 99 and 100, including unknown versus zero |
 | [Cascade](https://anthony0727.github.io/stable-matching/#cascade) | [one_edge.py](../one_edge.py): rankings, both outcomes and full blocker sets for the two loss cases |
 | [Squares](https://anthony0727.github.io/stable-matching/#squares) | [alternatives.py](../alternatives.py): five selected assignments against both restricted outcomes |
+
+The [replay checks](../docs/replay.js) additionally cover every proposal
+and held assignment in the three displayed cascades, as well as every
+layer of the disjoint alternatives for 12, 24 and 100 per side. The
+animations show particular constructions, not the whole space of markets.
 
 These are comparisons of implementations, not independent theorem proofs.

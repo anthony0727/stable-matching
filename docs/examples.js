@@ -183,15 +183,15 @@ function cascade() {
     };
     ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.font="11px monospace";
     for (let a=0;a<n;a++) {
-      for (let b=0;b<n;b++) fill(a,b,"#e9efee");
-      if (stage.assignment[a] !== -1) fill(a,stage.assignment[a],"#08776e");
+      for (let b=0;b<n;b++) fill(a,b,"#1b2532");
+      if (stage.assignment[a] !== -1) fill(a,stage.assignment[a],"#6eedd3");
       if (pad>5) {
-        ctx.fillStyle="#455d6c";
+        ctx.fillStyle="#acb8c9";
         ctx.fillText("R"+a,center(a),12); ctx.fillText("P"+a,12,center(a));
       }
     }
-    for (const [a,b] of stage.blockers) fill(a,b,"#d65a32");
-    ctx.strokeStyle="#102838"; ctx.lineWidth=2;
+    for (const [a,b] of stage.blockers) fill(a,b,"#ff906e");
+    ctx.strokeStyle="#ffffff"; ctx.lineWidth=2;
     ctx.strokeRect(pad+stride*j-1,pad+stride*i-1,stride+2,stride+2);
     canvas.onclick = event => {
       const rect=canvas.getBoundingClientRect();

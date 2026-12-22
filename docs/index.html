@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Stable matching · Anthony W. Jung</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Five interactive studies of what can change in a stable matching when just one more pair becomes eligible. Proofs, worked examples and reproducible checks.">
+  <meta name="theme-color" content="#f8f7f2">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <script defer src="bounds.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="plots.js"></script>
+  <script defer src="studies.js"></script>
+  <script defer src="examples.js"></script>
+  <script defer src="catalogue.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main" id="skip">Skip to study</a>
+  <header>
+    <div class="frame mast">
+      <a class="wordmark" href="#frontier"><img width="33" height="33" src="mark.svg" alt="">Stable matching</a>
+      <span class="author">Anthony W. Jung</span>
+      <a class="source" href="https://github.com/anthony0727/stable-matching">Repository ↗</a>
+    </div>
+    <nav class="frame" aria-label="Studies">
+      <a href="#frontier"><span>01</span>Frontier</a>
+      <a href="#opening"><span>02</span>Second opening</a>
+      <a href="#budgets"><span>03</span>Hidden comparison</a>
+      <a href="#cascade"><span>A</span>Cascade</a>
+      <a href="#squares"><span>B</span>Squares</a>
+    </nav>
+  </header>
+  <main class="frame" id="main" tabindex="-1">
+    <div class="intro">
+      <div>
+        <div class="kicker" id="issue"></div>
+        <h1 id="question">What changes when one more pair can match?</h1>
+        <p id="intro"></p>
+      </div>
+      <a id="pdf" class="primary" href="https://github.com/anthony0727/stable-matching/blob/main/overview.pdf">Read paper ↗</a>
+    </div>
+    <noscript>Enable JavaScript for the interactive studies. The <a href="https://github.com/anthony0727/stable-matching">papers, proofs and checkers</a> are available without it.</noscript>
+    <section id="experiment" aria-label="Interactive example"></section>
+    <div id="notes"></div>
+    <details class="glossary">
+      <summary>How to read these examples</summary>
+      <div>
+        <p><b>Two sides.</b> Each proposer (P) and receiver (R) strictly ranks all partners on the other side above staying single. Labels start at zero. An opening makes a pair eligible without removing any other pair or changing the rankings.</p>
+        <p><b>Two markets.</b> Deferred acceptance uses only eligible pairs. A matching is stable if no eligible pair would both prefer one another to their current partners. In the <em>full market</em>, even forbidden pairs are eligible.</p>
+        <p><b>Two counts.</b> A full-market blocker is one pair that wants to switch. A unanimous alternative is a whole full-market stable matching that every participant strictly prefers to the restricted outcome. It need not be feasible under the restrictions.</p>
+      </div>
+    </details>
+    <div class="reference" id="reference"></div>
+  </main>
+  <footer class="frame">
+    <span>Anthony W. Jung · Research preprints</span>
+    <a href="https://github.com/anthony0727/stable-matching/blob/main/CONTENTS.md">Manuscript map ↗</a>
+  </footer>
+</body>
+</html>

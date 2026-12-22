@@ -2,7 +2,9 @@
 
 **Anthony W. Jung · December 22, 2026 · AI-assisted research preprint**
 
-[Paper (PDF)](paper.pdf) · [LaTeX source](build/main.tex) · [Constructions and event counts](budget.py) · [Checks](check.py) · [Results](results.txt)
+[Compare exact and capped budgets ↗](https://anthony0727.github.io/stable-matching/#budgets) · [PDF](paper.pdf) · [Research index](../../README.md)
+
+[LaTeX source](build/main.tex) · [Constructions and event counts](budget.py) · [Checks](check.py) · [Results](results.txt)
 
 Two profiles differ in one adjacent comparison between forbidden partners. They have the same full stable set and the same observed lists and unique perfect outcomes before and after every individual opening. How much can they differ in the number of full stable matchings *everyone* prefers to one of those outcomes? The paper specifies the initial two markets and all controls.
 

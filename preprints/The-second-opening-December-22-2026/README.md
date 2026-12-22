@@ -2,6 +2,8 @@
 
 Anthony W. Jung · December 22, 2026 · AI-assisted research preprint
 
+[Try all 200 openings ↗](https://anthony0727.github.io/stable-matching/#opening) · [PDF](paper.pdf) · [Research index](../../README.md)
+
 Take the 100-by-100 example in [One more pair](../One-more-pair-December-21-2026/README.md).
 After the first opening, all 200 people strictly prefer each of
 $2^{50}$ full-market stable matchings to their new assignment.
@@ -9,7 +11,7 @@ $2^{50}$ full-market stable matchings to their new assignment.
 to zero for every stable outcome.** It is the assignment used for comparison
 that changes, not which matchings are stable in the full market.
 
-[Paper](paper.pdf) · [LaTeX](build/main.tex) · [Checker](check.py) · [Expected output](results.txt)
+[LaTeX](build/main.tex) · [Checker](check.py) · [Expected output](results.txt)
 
 ## At half, one comparison decides everything
 

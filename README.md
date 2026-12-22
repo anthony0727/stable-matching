@@ -1,135 +1,69 @@
 # Stable matching
 
-Anthony W. Jung · Research preprints and supporting proofs
+Anthony W. Jung · [Interactive studies](https://anthony0727.github.io/stable-matching/) · [Worked examples](GUIDE.md) · [Manuscript map](CONTENTS.md)
 
-[Manuscript map](CONTENTS.md) · [First opening](preprints/One-more-pair-December-21-2026/README.md) · [Second opening](preprints/The-second-opening-December-22-2026/README.md) · [Hidden comparisons](preprints/One-hidden-comparison-December-22-2026/README.md) · [Release history](history.md)
+What changes when one more pair becomes eligible to match? The rankings stay fixed. Everyone’s partner can change.
 
-We add eligible pairs without removing any or changing preferences.
-What gets rewired is the matching: even one new option can change
-everyone's partner.
+<a name="one-more-pair"></a>
 
-## One more pair
+### 01　[One more pair: Blocking pairs versus unanimous improvements](preprints/One-more-pair-December-21-2026/README.md)
 
-**Only one pair would rather be together.** Let them match and rerun
-deferred acceptance with the same rankings. **They get each other.**
+[PDF](preprints/One-more-pair-December-21-2026/paper.pdf) · [Visualization](https://anthony0727.github.io/stable-matching/#frontier) · [Lean proof](lean/OneEdge/Frontier.lean) · [Construction](frontier.py)
 
-| 100 people per side | Before | After |
-|:--|--:|--:|
-| Allowed pairs | 9,799 | 9,800 |
-| Blocking pairs in the full market | 1 | 200 |
-| **Stable matchings all 200 prefer** | **0** | **1,125,899,906,842,624** |
+With 100 people per side and everyone still matched, admitting the only blocking pair can leave **9,702** blocking pairs. Require even one full-market stable matching that everyone prefers to the new outcome, and the maximum falls to **9,510**.
 
-Even the two who just got each other **strictly prefer every one of
-those $2^{50}$ matchings** to the new outcome.
+21 Dec 2026 · **Verification:** Lean 4 proves the exact interval of attainable counts and its construction.
 
-[**Read the paper**](preprints/One-more-pair-December-21-2026/paper.pdf) · [One-page overview](overview.pdf) · [Download the interactive demo](https://github.com/anthony0727/stable-matching/raw/refs/heads/main/demo.html) · [Lean 4 proofs](lean/README.md)
+<a name="what-if-we-admit-one-more-pair"></a>
 
-The alternatives were stable in the full market all along. They use
-only forbidden pairs. What changed was the outcome everyone compares
-them with. Before and after, the restricted market has a unique stable
-matching and everyone has a partner.
+### 02　[The second opening: One hidden preference and a sharp welfare gap](preprints/The-second-opening-December-22-2026/README.md)
 
-## What if we admit one more pair?
+[PDF](preprints/The-second-opening-December-22-2026/paper.pdf) · [Visualization](https://anthony0727.github.io/stable-matching/#opening) · [Checker](preprints/The-second-opening-December-22-2026/check.py) · [Results](preprints/The-second-opening-December-22-2026/results.txt)
 
-**Any further opening takes the count from $2^{50}$ to zero** in the
-example above. At exactly half, two modified markets give the same
-unique assignment in all 200 single-opening experiments. Yet after
-one particular opening, a single hidden comparison makes the difference
-between retaining all $2^{49}$ alternatives and losing every one.
+Two markets give the same unique assignment in each of **200** single-opening experiments. For one opening, a single hidden comparison decides whether **all 2⁴⁹** unanimously preferred stable matchings survive or **none** do.
 
-[The second opening (PDF)](preprints/The-second-opening-December-22-2026/paper.pdf) · [Example, source and verification](preprints/The-second-opening-December-22-2026/README.md) · [Manuscript map](CONTENTS.md)
+22 Dec 2026 · **Verification:** The paper proves the collapse theorem and sharp gap. Python checks all 200 openings in the examples.
 
-## How much can one hidden comparison change?
+<a name="how-much-can-one-hidden-comparison-change"></a>
 
-**One more forbidden pair can make the largest possible gap smaller.**
-The two markets still have to agree on the entire full-market stable set
-and on every individual opening. With nine people per side, the maximum
-difference in the number of unanimously preferred stable alternatives is:
+### 03　[One hidden comparison under a forbidden-pair budget](preprints/One-hidden-comparison-December-22-2026/README.md)
 
-| Forbidden pairs before the chosen opening | Exactly this many | At most this many |
-|:--|--:|--:|
-| 39 | 20 | 20 |
-| 40 | 12 | 20 |
-| 41 | 12 | 20 |
-| 42 | 0 | 20 |
+[PDF](preprints/One-hidden-comparison-December-22-2026/paper.pdf) · [Visualization](https://anthony0727.github.io/stable-matching/#budgets) · [Formulas](preprints/One-hidden-comparison-December-22-2026/budget.py) · [Exact search](preprints/One-hidden-comparison-December-22-2026/EXACT.md) · [Arithmetic checks](preprints/One-hidden-comparison-December-22-2026/antt/README.md)
 
-At 40 the split of the market into groups of four and five is no
-longer possible. The only remaining split, six and three, supports
-at most twelve changing alternatives.
+With nine people per side, the largest gap falls from **20 to 12** when the exact number of forbidden pairs rises from 39 to 40. With a cap of 40 the maximum is still **20**.
 
-For $n$ people per side and exactly $m$ forbidden pairs, a positive
-gap is possible **if and only if** $n\ge7$ and
-$n+1\le m\le n^2-6n+14$. We give explicit sharp values for all
-sizes through nine and for a range of budgets at every larger size.
-For other budgets we give an exact finite optimization, not a closed form.
+22 Dec 2026 · **Verification:** The paper proves the exact feasibility range, explicit values in specified regions and a finite optimization for all budgets. Python checks constructions. AnTT checks three arithmetic steps only.
 
-[One hidden comparison (PDF)](preprints/One-hidden-comparison-December-22-2026/paper.pdf) · [Formulas, examples and checks](preprints/One-hidden-comparison-December-22-2026/README.md) · [Exact search](preprints/One-hidden-comparison-December-22-2026/EXACT.md)
+## Component notes
 
-## How many pairs could want to switch?
+Paper 01 incorporates both notes. Their original numbering, sources and PDFs are preserved.
 
-In another 100 × 100 market one blocking pair can become **9,702**.
-That is the maximum if everyone stays matched. But at 9,702 **there
-cannot be a single stable matching everyone prefers**. The last count
-at which even one is possible is **9,510**.
+<a name="how-many-pairs-could-want-to-switch"></a>
 
-| What must exist after the insertion? | Maximum full-market blockers |
-|:--|--:|
-| No additional requirement | 9,702 |
-| At least one stable matching everyone prefers | 9,510 |
-| At least two such matchings sharing no couple | 9,417 |
-| At least 48 such matchings, pairwise sharing no couple | 7,301 |
+### A　[Blocking pairs after one edge insertion](preprints/Blocking-pairs-after-one-edge-insertion-December-21-2026/README.md)
 
-These are maxima across all budgets. Each can be attained with **200
-allowed pairs** after insertion, not the 9,800 of the opening example.
-Holding the budget fixed, [Theorem 1](FRONTIER.md) gives **every
-attainable count**, not just the maximum. In the second row, for
-example, one set of allowed lists and the same unanimous alternative
-work for every count from 100 to 9,510 at that budget. Only the positions
-of forbidden partners vary **between** markets.
+[PDF](preprints/Blocking-pairs-after-one-edge-insertion-December-21-2026/paper.pdf) · [Visualization](https://anthony0727.github.io/stable-matching/#cascade) · [Lean proof](lean/OneEdge/Sharp.lean) · [Four couples by hand](examples/README.md#trace-four-couples-by-hand)
 
-## Why so many alternatives with so few blockers?
+With 100 people per side, losing one match raises the sharp maximum from **9,702 to 9,703** blocking pairs.
 
-The 200 forbidden pairs in the opening example form [50 independent
-squares](ALTERNATIVES.md). Each square offers two ways to match its
-four people. Every combination works. This is the most possible with
-at most two forbidden partners per person. But only **two** of the
-$2^{50}$ can be chosen without reusing a couple: take all squares
-straight, then all crossed.
+21 Dec 2026 · **Verification:** Lean 4 proves the sharp bound for each feasible eligibility budget and both loss cases.
 
-Open [`demo.html`](demo.html) locally to flip the squares. It checks
-the selected assignment against all 10,000 pairs in your browser.
+<a name="why-so-many-alternatives-with-so-few-blockers"></a>
 
-## Reproduce
+### B　[Unanimous improvements after one edge insertion](preprints/Unanimous-improvements-after-one-edge-insertion-December-21-2026/README.md)
 
-```sh
-python3 alternatives.py -n 100 --choice 1125899906842623  # all crossed
-python3 frontier.py -n 100 -d 1 --allowed 200             # 100 through 9,510
-python3 compare.py                                        # same proposals: 0 vs 9,702
-python3 check.py                                          # finite checks
-cd lean && ./check.sh --fetch                             # build, audit and kernel replay
-```
+[PDF](preprints/Unanimous-improvements-after-one-edge-insertion-December-21-2026/paper.pdf) · [Visualization](https://anthony0727.github.io/stable-matching/#squares) · [Lean proofs](lean/README.md#unanimous-improvements) · [Construction](alternatives.py)
 
-The Python programs above use only the Python 3.10+ standard library. The
-[Lean proofs](lean/README.md) establish the bounds and constructions
-for the first opening without assuming any Python output or enumerating
-$2^{50}$ matchings. Later manuscripts have separate checks:
+Admit the only blocking pair. They get each other. Yet all 200 people, including those two, now prefer each of **2⁵⁰** full-market stable matchings to the new outcome.
 
-```sh
-python3 -B preprints/The-second-opening-December-22-2026/check.py
-python3.13 -B preprints/One-hidden-comparison-December-22-2026/budget.py 9 40 --check
-python3.13 -B preprints/One-hidden-comparison-December-22-2026/check.py
-```
+21 Dec 2026 · **Verification:** Lean 4 proves the upper bound with at most two forbidden partners per person and gives constructions attaining it.
 
-The optional [optimization code](preprints/One-hidden-comparison-December-22-2026/EXACT.md) uses Z3.
-Each preprint directory contains its own BibTeX entry.
+<a name="scope-and-citation"></a>
 
-## Scope and citation
+## About
 
-[One more pair](preprints/One-more-pair-December-21-2026/README.md)
-is the combined AI-assisted research preprint, not a peer-reviewed
-publication. It incorporates two [component notes](CONTENTS.md) and
-proves the joint theorem. The [prior-work comparison](RELATED.md)
-separates the known cascade and independent-square examples from the
-question answered here.
+AI-assisted research preprints, not peer-reviewed publications. Each linked manuscript directory includes LaTeX source and a BibTeX entry. The [prior-work comparison](RELATED.md) distinguishes known examples from the first paper’s results.
 
-[Source and BibTeX](preprints/One-more-pair-December-21-2026/README.md#citation) · [CITATION.cff](CITATION.cff) · [Blocker bound](PROOF.md) · [Four couples by hand](examples/README.md#trace-four-couples-by-hand) · [Check output](results.txt) · [Release history](history.md)
+<a name="reproduce"></a>
+
+[Lean replay](lean/README.md) · [Python checks](examples/README.md) · [Browser cross-checks](examples/README.md#interactive-studies) · [Offline demo](demo.html) · [Release history](history.md)

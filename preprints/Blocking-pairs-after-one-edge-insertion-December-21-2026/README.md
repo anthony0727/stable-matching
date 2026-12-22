@@ -2,6 +2,8 @@
 
 Anthony W. Jung · December 21, 2026 edition · [Stable matching after one edge insertion](../../CONTENTS.md#stable-matching-after-one-edge-insertion)
 
+[Inspect the cascade ↗](https://anthony0727.github.io/stable-matching/#cascade) · [PDF](paper.pdf) · [Research index](../../README.md)
+
 Component note. [**One more pair**](../One-more-pair-December-21-2026/README.md) incorporates this result and proves the joint trade-off.
 
 A matching can be stable on a graph and have just one blocking pair

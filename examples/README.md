@@ -194,3 +194,30 @@ For example, with six pairs allowed after insertion, 182,412 of 906,048
 qualifying transitions got worse. Just 3,600 of those regressions left
 everyone matched. These fractions are specific to this enumeration,
 not estimates of prevalence in larger markets.
+
+## Interactive studies
+
+[Explore all five studies](https://anthony0727.github.io/stable-matching/).
+To work offline, open [docs/index.html](../docs/index.html) from a complete
+checkout. No build or server is required. The older self-contained
+[demo.html](../demo.html) also works as a single download.
+
+From the repository root, with Python 3.13 and Node.js 22 on PATH:
+
+```sh
+python3.13 -B check_visuals.py
+# PASS: 65852 visual checks
+```
+
+[The checker](../check_visuals.py) compares the JavaScript with the
+manuscripts’ Python constructions, using only the standard libraries.
+
+| Interactive study | Reference and scope |
+|:--|:--|
+| [Frontier](https://anthony0727.github.io/stable-matching/#frontier) | [frontier.py](../frontier.py): both endpoints at small sizes and selected larger budgets |
+| [Second opening](https://anthony0727.github.io/stable-matching/#opening) | [check.py](../preprints/The-second-opening-December-22-2026/check.py): assignments, blocker counts and unanimous alternatives for all 200 choices in all three profiles |
+| [Hidden comparison](https://anthony0727.github.io/stable-matching/#budgets) | [budget.py](../preprints/One-hidden-comparison-December-22-2026/budget.py): all budgets for sizes 1–12, 99 and 100, including unknown versus zero |
+| [Cascade](https://anthony0727.github.io/stable-matching/#cascade) | [one_edge.py](../one_edge.py): rankings, both outcomes and full blocker sets for the two loss cases |
+| [Squares](https://anthony0727.github.io/stable-matching/#squares) | [alternatives.py](../alternatives.py): five selected assignments against both restricted outcomes |
+
+These are comparisons of implementations, not independent theorem proofs.

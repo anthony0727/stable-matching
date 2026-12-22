@@ -2,7 +2,7 @@
 
 **Anthony W. Jung · December 22, 2026 · AI-assisted research preprint**
 
-[Compare exact and capped budgets ↗](https://anthony0727.github.io/stable-matching/#budgets) · [PDF](paper.pdf) · [Research index](../../README.md)
+[PDF](paper.pdf) · [Research index](../../README.md)
 
 [LaTeX source](build/main.tex) · [Constructions and event counts](budget.py) · [Checks](check.py) · [Results](results.txt)
 

@@ -2,10 +2,8 @@
 
 ## December 22, 2026 · Interactive studies
 
-The [index](README.md) links each preprint and component note to a
-[working example](https://anthony0727.github.io/stable-matching/).
-The [previous examples](GUIDE.md), [standalone demo](demo.html) and all
-PDFs remain available. [Cross-check the browser calculations](examples/README.md#interactive-studies).
+The five examples include offline browser calculations and
+[cross-checks against Python](examples/README.md#interactive-studies).
 
 ## December 22, 2026 · One hidden comparison
 

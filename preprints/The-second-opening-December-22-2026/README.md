@@ -2,7 +2,7 @@
 
 Anthony W. Jung · December 22, 2026 · AI-assisted research preprint
 
-[Try all 200 openings ↗](https://anthony0727.github.io/stable-matching/#opening) · [PDF](paper.pdf) · [Research index](../../README.md)
+[PDF](paper.pdf) · [Research index](../../README.md)
 
 Take the 100-by-100 example in [One more pair](../One-more-pair-December-21-2026/README.md).
 After the first opening, all 200 people strictly prefer each of

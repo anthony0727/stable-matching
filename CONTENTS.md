@@ -28,7 +28,7 @@ Theorem 1 fixes the allowed lists, outcomes and designated alternatives
 before choosing a count. At $n=100$, the unconstrained peak of 9,702
 falls to 9,510 for $d=1$, then 9,417 for $d=2$ and 7,301 for $d=48$.
 
-[Source, build and citation](preprints/One-more-pair-December-21-2026/README.md) · [Proof sketch](FRONTIER.md) · [Lean](lean/OneEdge/Frontier.lean) · [Construction](frontier.py) · [Offline demo](demo.html)
+[Source, build and citation](preprints/One-more-pair-December-21-2026/README.md) · [Proof sketch](FRONTIER.md) · [Lean](lean/OneEdge/Frontier.lean) · [Construction](frontier.py)
 
 ## After the second opening
 

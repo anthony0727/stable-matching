@@ -2,7 +2,7 @@
 
 Anthony W. Jung · December 21, 2026 · AI-assisted research preprint
 
-[Explore the blocker frontier ↗](https://anthony0727.github.io/stable-matching/#frontier) · [PDF](paper.pdf) · [Research index](../../README.md)
+[PDF](paper.pdf) · [Research index](../../README.md)
 
 With 100 people on each side, admitting the only blocking pair can
 leave **9,702** blocking pairs. But if there is even one full-market

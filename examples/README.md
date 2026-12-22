@@ -198,7 +198,6 @@ not estimates of prevalence in larger markets.
 
 ## Interactive studies
 
-[Explore all five studies](https://anthony0727.github.io/stable-matching/).
 To work offline, open [docs/index.html](../docs/index.html) from a complete
 checkout. No build or server is required. The first tab replays the
 construction. Use the second tab to inspect the numbers, run the examples
@@ -220,11 +219,11 @@ manuscripts’ Python constructions, using only the standard libraries.
 
 | Interactive study | Reference and scope |
 |:--|:--|
-| [Frontier](https://anthony0727.github.io/stable-matching/#frontier) | [frontier.py](../frontier.py): both endpoints at small sizes and selected larger budgets |
-| [Second opening](https://anthony0727.github.io/stable-matching/#opening) | [check.py](../preprints/The-second-opening-December-22-2026/check.py): assignments, blocker counts and unanimous alternatives for all 200 choices in all three profiles |
-| [Hidden comparison](https://anthony0727.github.io/stable-matching/#budgets) | [budget.py](../preprints/One-hidden-comparison-December-22-2026/budget.py): all budgets for sizes 1–12, 99 and 100, including unknown versus zero |
-| [Cascade](https://anthony0727.github.io/stable-matching/#cascade) | [one_edge.py](../one_edge.py): rankings, both outcomes and full blocker sets for the two loss cases |
-| [Squares](https://anthony0727.github.io/stable-matching/#squares) | [alternatives.py](../alternatives.py): five selected assignments against both restricted outcomes |
+| Frontier | [frontier.py](../frontier.py): both endpoints at small sizes and selected larger budgets |
+| Second opening | [check.py](../preprints/The-second-opening-December-22-2026/check.py): assignments, blocker counts and unanimous alternatives for all 200 choices in all three profiles |
+| Hidden comparison | [budget.py](../preprints/One-hidden-comparison-December-22-2026/budget.py): all budgets for sizes 1–12, 99 and 100, including unknown versus zero |
+| Cascade | [one_edge.py](../one_edge.py): rankings, both outcomes and full blocker sets for the two loss cases |
+| Squares | [alternatives.py](../alternatives.py): five selected assignments against both restricted outcomes |
 
 The [player](../docs/replay.js) records proposals directly from the
 [deferred-acceptance routine](../docs/engine.js) that computes the outcome.

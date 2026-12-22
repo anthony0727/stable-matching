@@ -1,6 +1,6 @@
 # Worked examples: one more eligible pair
 
-[Research index](README.md) · [Interactive studies](https://anthony0727.github.io/stable-matching/) · [Manuscript map](CONTENTS.md)
+[Research index](README.md) · [Manuscript map](CONTENTS.md)
 
 We add eligible pairs without removing any or changing preferences.
 What gets rewired is the matching: even one new option can change
@@ -20,7 +20,7 @@ deferred acceptance with the same rankings. **They get each other.**
 Even the two who just got each other **strictly prefer every one of
 those $2^{50}$ matchings** to the new outcome.
 
-[**Read the paper**](preprints/One-more-pair-December-21-2026/paper.pdf) · [One-page overview](overview.pdf) · [Download the interactive demo](https://github.com/anthony0727/stable-matching/raw/refs/heads/main/demo.html) · [Lean 4 proofs](lean/README.md)
+[**Read the paper**](preprints/One-more-pair-December-21-2026/paper.pdf) · [One-page overview](overview.pdf) · [Lean 4 proofs](lean/README.md)
 
 The alternatives were stable in the full market all along. They use
 only forbidden pairs. What changed was the outcome everyone compares
@@ -93,9 +93,6 @@ four people. Every combination works. This is the most possible with
 at most two forbidden partners per person. But only **two** of the
 $2^{50}$ can be chosen without reusing a couple: take all squares
 straight, then all crossed.
-
-Open [`demo.html`](demo.html) locally to flip the squares. It checks
-the selected assignment against all 10,000 pairs in your browser.
 
 ## Reproduce
 

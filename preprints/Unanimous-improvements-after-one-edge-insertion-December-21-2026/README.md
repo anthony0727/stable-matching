@@ -2,7 +2,7 @@
 
 Anthony W. Jung · December 21, 2026 edition · [Stable matching after one edge insertion](../../CONTENTS.md#stable-matching-after-one-edge-insertion)
 
-[Flip the 50 squares ↗](https://anthony0727.github.io/stable-matching/#squares) · [PDF](paper.pdf) · [Research index](../../README.md)
+[PDF](paper.pdf) · [Research index](../../README.md)
 
 Component note. [**One more pair**](../One-more-pair-December-21-2026/README.md) incorporates this result and proves the joint trade-off.
 

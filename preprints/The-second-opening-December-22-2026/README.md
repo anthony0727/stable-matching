@@ -66,6 +66,6 @@ development for the first opening does not cover this note.
   year   = {2026},
   month  = dec,
   note   = {Research preprint, December 22},
-  url    = {https://github.com/anthony0727/stable-matching-edge-additions/tree/main/preprints/The-second-opening-December-22-2026}
+  url    = {https://github.com/anthony0727/stable-matching-rewiring/tree/main/preprints/The-second-opening-December-22-2026}
 }
 ```

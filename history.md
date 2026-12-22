@@ -2,7 +2,7 @@
 
 ## December 22, 2026 · Collection name
 
-The repository is now **stable-matching-edge-additions** to include
+The repository is now **stable-matching-rewiring** to include
 single and simultaneous openings. Earlier PDF and LaTeX releases retain
 their original links; the old GitHub address redirects here.
 

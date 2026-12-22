@@ -7,8 +7,8 @@
 Python 3.10+ with no third-party packages. After cloning, everything runs offline.
 
 ```sh
-git clone https://github.com/anthony0727/stable-matching-edge-additions.git
-cd stable-matching-edge-additions
+git clone https://github.com/anthony0727/stable-matching-rewiring.git
+cd stable-matching-rewiring
 
 python3 frontier.py -n 6 --allowed 12 -d 1 --blockers 13  # any score from 6 to 16
 python3 frontier.py -n 100 -d 1 --allowed 200             # upper endpoint 9,510

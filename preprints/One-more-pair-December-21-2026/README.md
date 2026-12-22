@@ -35,6 +35,6 @@ cp main.pdf ../paper.pdf
   year   = {2026},
   month  = dec,
   note   = {Research preprint, December 21},
-  url    = {https://github.com/anthony0727/stable-matching-edge-additions/tree/main/preprints/One-more-pair-December-21-2026}
+  url    = {https://github.com/anthony0727/stable-matching-rewiring/tree/main/preprints/One-more-pair-December-21-2026}
 }
 ```

@@ -3,7 +3,7 @@
 import argparse
 from itertools import product
 
-from one_edge import Edges, Market, rankings, square
+from one_edge import Edges, Market, neighbors, rankings, ranks, square
 
 
 def _cycle(n: int, layers: list[Edges]) -> Market:
@@ -38,16 +38,26 @@ def two_missing(n: int) -> Market:
     return _cycle(n, [straight, crossed])
 
 
+def shift_layers(n: int, split: int, d: int) -> list[Edges]:
+    """Shift back 1 through d places separately in [0, split) and [split, n).
+
+    Both blocks leave room for the diagonal and forward shift. The
+    independent construction splits at n // 2; the frontier uses d + 2.
+    """
+    if not 1 <= d <= min(split, n - split) - 2:
+        raise ValueError("each block needs at least d + 2 people")
+    blocks = (range(split), range(split, n))
+    return [
+        {(i, block[k - shift]) for block in blocks for k, i in enumerate(block)}
+        for shift in range(1, d + 1)
+    ]
+
+
 def disjoint(n: int, d: int) -> tuple[Market, list[Edges]]:
     """Return d unanimous alternatives that do not share even one couple."""
     if not 1 <= d <= n // 2 - 2:
         raise ValueError("require 1 <= d <= floor(n/2) - 2")
-    layers = []
-    for shift in range(1, d + 1):
-        layer = set()
-        for group in (range(n // 2), range(n // 2, n)):
-            layer.update((i, group[k - shift]) for k, i in enumerate(group))
-        layers.append(layer)
+    layers = shift_layers(n, n // 2, d)
     return _cycle(n, layers), layers
 
 
@@ -56,29 +66,32 @@ def certify_squares(market: Market) -> int:
     n = len(market.P)
     M, N = market.run()
     outside = market.score(N)
-    if (len(M) != n or len(N) != n or market.score(M) != {market.e}
-            or outside != square(n) - market.H):
+    if (
+        len(M) != n
+        or len(N) != n
+        or market.score(M) != {market.e}
+        or outside != square(n) - market.H
+    ):
         raise ValueError("not a complete single repair with every missing edge blocking")
     # A unanimous alternative must use only blocking edges.
-    opt = [sorted(j for k, j in outside if k == i) for i in range(n)]
-    rev = [sorted(i for i, k in outside if k == j) for j in range(n)]
+    opt, rev = neighbors(n, outside)
     if any(len(row) != 2 for row in opt + rev):
         raise ValueError("not exactly two blocking partners per person")
     if any(opt[i] != opt[k] for i in range(n) for j in opt[i] for k in rev[j]):
         raise ValueError("blockers do not form disjoint squares")
     # For an edge inside one square: either the endpoints marry, or both take
     # their other options. Between squares all four choices are independent.
-    for i, j in square(n):
+    pr, rr = ranks(market.P), ranks(market.R)
+    for i, j in product(range(n), repeat=2):
         for x, y in product(opt[i], rev[j]):
             if (x == j) != (y == i):
                 continue
-            if (market.P[i].index(j) < market.P[i].index(x) and
-                    market.R[j].index(i) < market.R[j].index(y)):
+            if pr[i][j] < pr[i][x] and rr[j][i] < rr[j][y]:
                 raise ValueError(f"pair {(i, j)} blocks an alternative")
     return 2 ** (n // 2)
 
 
-if __name__ == "__main__":
+def main() -> None:
     parser = argparse.ArgumentParser(description="Verify all combinations of independent squares.")
     parser.add_argument("-n", type=int, default=100)
     parser.add_argument("--choice", type=int, help="show and check one zero-based alternative")
@@ -93,8 +106,11 @@ if __name__ == "__main__":
     print(f"Unanimous alternatives stable in the full market: {certify_squares(market):,}")
     if args.choice is not None:
         _, after = market.run()
-        if (len(selected) != args.n or not selected <= market.score(after)
-                or market.score(selected)):
+        if len(selected) != args.n or not selected <= market.score(after) or market.score(selected):
             raise ValueError("selected matching failed the unanimity or full-stability check")
-        print(f"Choice {args.choice}: all {2*args.n} strictly prefer it, 0 full-market blockers.")
+        print(f"Choice {args.choice}: all {2 * args.n} strictly prefer it, 0 full-market blockers.")
         print("Receiver for each proposer in order:", [j for i, j in sorted(selected)])
+
+
+if __name__ == "__main__":
+    main()

@@ -7,7 +7,8 @@ from pathlib import Path
 
 from alternatives import certify_squares, disjoint, square_assignment, two_missing
 from compare import comparison, select_blockers
-from frontier import interval, witness as joint_witness
+from frontier import interval
+from frontier import witness as joint_witness
 from one_edge import Market, bound, da, square, witness
 
 EXAMPLES = Path(__file__).resolve().parent / "examples"
@@ -18,13 +19,15 @@ def forced(P, R, allowed):
     edges = allowed.copy()
     chosen = set()
     while edges:
-        best = [next((j for j in row if (i, j) in edges), None)
-                for i, row in enumerate(P)]
-        pairs = {(i, j) for i, j in enumerate(best) if j is not None
-                 and i == next(k for k in R[j] if (k, j) in edges)}
+        best = [next((j for j in row if (i, j) in edges), None) for i, row in enumerate(P)]
+        pairs = {
+            (i, j)
+            for i, j in enumerate(best)
+            if j is not None and i == next(k for k in R[j] if (k, j) in edges)
+        }
         assert pairs, "cannot certify this instance by mutual first choices"
         chosen |= pairs
-        left, right = zip(*pairs)
+        left, right = zip(*pairs, strict=True)
         edges = {(i, j) for i, j in edges if i not in left and j not in right}
     return chosen
 
@@ -35,7 +38,8 @@ def direct_score(market, matching):
     right = {j: i for i, j in matching}
     assert len(matching) == len(left) == len(right)
     return {
-        (i, j) for i, j in square(len(market.P))
+        (i, j)
+        for i, j in square(len(market.P))
         if (i not in left or market.P[i].index(j) < market.P[i].index(left[i]))
         and (j not in right or market.R[j].index(i) < market.R[j].index(right[j]))
     }
@@ -104,8 +108,10 @@ def census():
     M = {(0, 0), (1, 1), (2, 2)}
     e = (0, 1)
     candidates = sorted(square(3) - M - {e})
-    graphs = [M | {p for k, p in enumerate(candidates) if bits & (1 << k)}
-              for bits in range(1 << len(candidates))]
+    graphs = [
+        M | {p for k, p in enumerate(candidates) if bits & (1 << k)}
+        for bits in range(1 << len(candidates))
+    ]
     # Include partial assignments: -1 denotes being single.
     matchings = []
     for partners in product(range(-1, 3), repeat=3):
@@ -116,6 +122,11 @@ def census():
     counts = {h: [0] * 5 for h in range(4, 10)}
     maximum = {}
     unused = 0
+
+    def brute(mask, scored):
+        """First stable matching in increasing order of total proposer cost."""
+        return next((pairs, bad) for _, pairs, bad in scored if pairs <= mask and not bad & mask)
+
     for rows in product(permutations(range(3)), repeat=6):
         P, R = rows[:3], rows[3:]
         market = Market(P, R, set(), e)
@@ -129,18 +140,14 @@ def census():
             scored.append((cost, pairs, direct_score(market, pairs)))
         scored.sort(key=lambda row: row[0])
 
-        def brute(mask):
-            return next((pairs, bad) for _, pairs, bad in scored
-                        if pairs <= mask and not bad & mask)
-
         for G in graphs:
-            incumbent, _ = brute(G)
+            incumbent, _ = brute(G, scored)
             assert incumbent == da(P, R, G)
             if incumbent != M:
                 continue
             H = G | {e}
             h = len(H)
-            N, bad = brute(H)
+            N, bad = brute(H, scored)
             assert N == da(P, R, H) and bad == market.score(N)
             b, lost = len(bad), 3 - len(N)
             assert lost <= 1
@@ -152,15 +159,22 @@ def census():
             counts[h][min(2, b)] += 36
             counts[h][3] += 36 * lost
             counts[h][4] += 36 * (not lost and b > 1)
-    assert maximum == {(h, L): bound(3, h, L) for L in (0, 1) for h in range(5-L, 10-L)}
+    assert maximum == {(h, L): bound(3, h, L) for L in (0, 1) for h in range(5 - L, 10 - L)}
     with (EXAMPLES / "census-3.csv").open(newline="") as f:
         saved = list(csv.DictReader(f))
     assert [int(row["allowed_after"]) for row in saved] == list(range(4, 10))
     for row in saved:
         h = int(row["allowed_after"])
-        assert counts[h] == [int(row[k]) for k in (
-            "after_0", "after_1", "after_more_than_1", "post_imperfect",
-            "worse_and_post_perfect")]
+        assert counts[h] == [
+            int(row[k])
+            for k in (
+                "after_0",
+                "after_1",
+                "after_more_than_1",
+                "post_imperfect",
+                "worse_and_post_perfect",
+            )
+        ]
         total = sum(counts[h][:3])
         assert int(row["perfect_before_sole_blocker_added"]) == total
         assert abs(100 * counts[h][2] / total - float(row["worse_percent"])) < 1e-7
@@ -182,6 +196,7 @@ def unanimous(market, N):
             for j in options[i]:
                 if j not in taken:
                     yield from visit(i + 1, taken | {j}, pairs | {(i, j)})
+
     return list(visit(0, set(), set()))
 
 
@@ -195,14 +210,15 @@ def alternatives():
             choices = unanimous(market, N)
             assert len(choices) == count and all(not direct_score(market, X) for X in choices)
             assert {frozenset(X) for X in choices} == {
-                frozenset(square_assignment(n, i)) for i in range(count)}
+                frozenset(square_assignment(n, i)) for i in range(count)
+            }
         else:
             for i in (0, 1, count // 3, count // 2, count - 1):
                 X = square_assignment(n, i)
                 assert len(X) == n and X <= market.score(N) and not direct_score(market, X)
         print(f"n={n}: {len(market.score(N))} blockers, {count:,} stable unanimous alternatives.")
     for n in (*range(6, 21), 100):
-        for d in (range(1, n // 2 - 1) if n <= 20 else (48,)):
+        for d in range(1, n // 2 - 1) if n <= 20 else (48,):
             market, layers = disjoint(n, d)
             _, N = verify(market)
             assert len(set.union(*layers)) == n * d
@@ -218,10 +234,8 @@ def alternatives():
 def same_lists(A, B):
     assert A.H == B.H and A.e == B.e
     for i in range(len(A.P)):
-        assert ([j for j in A.P[i] if (i, j) in A.H] ==
-                [j for j in B.P[i] if (i, j) in B.H])
-        assert ([j for j in A.R[i] if (j, i) in A.H] ==
-                [j for j in B.R[i] if (j, i) in B.H])
+        assert [j for j in A.P[i] if (i, j) in A.H] == [j for j in B.P[i] if (i, j) in B.H]
+        assert [j for j in A.R[i] if (j, i) in A.H] == [j for j in B.R[i] if (j, i) in B.H]
 
 
 def intermediate_scores():
@@ -232,7 +246,7 @@ def intermediate_scores():
         optional = sorted(market.score(new) - forced_pair)
         assert len(optional) == 6
         for flags in product((False, True), repeat=len(optional)):
-            keep = forced_pair | {q for q, take in zip(optional, flags) if take}
+            keep = forced_pair | {q for q, take in zip(optional, flags, strict=True) if take}
             other = select_blockers(market, keep)
             same_lists(market, other)
             assert verify(other) == (old, new)
@@ -248,6 +262,11 @@ def intermediate_scores():
 
 
 def joint():
+    # The designated shift precedes the extra blockers, even on a losing row.
+    # Checking only the number of blockers cannot detect this order changing.
+    example, _ = joint_witness(6, 12, 1, 13)
+    assert example.P[3] == [3, 5, 0, 1, 2, 4]
+
     def test(n, h, d, targets):
         reference = None
         for b in targets:
@@ -255,10 +274,10 @@ def joint():
             M, N = verify(market)
             assert len(market.H) == h and market.e in N
             assert M == {(i, i) for i in range(n)}
-            assert N == {(i, (i+1) % n) for i in range(n)}
+            assert N == {(i, (i + 1) % n) for i in range(n)}
             B = direct_score(market, N)
             assert len(B) == b and len(shifts) == d
-            assert len(set.union(*shifts)) == n*d
+            assert len(set.union(*shifts)) == n * d
             for X in shifts:
                 assert len(X) == n and X <= B and not direct_score(market, X)
             if reference is None:
@@ -269,21 +288,28 @@ def joint():
 
     count = 0
     for n in range(6, 11):
-        for d in range(1, n//2-1):
-            for h in range(2*n, n*n - n*d + 1):
+        for d in range(1, n // 2 - 1):
+            for h in range(2 * n, n * n - n * d + 1):
                 lo, hi = interval(n, h, d)
                 assert lo <= hi
-                test(n, h, d, range(lo, hi+1))
+                test(n, h, d, range(lo, hi + 1))
                 count += hi - lo + 1
     assert count == 8985
     print(f"Joint frontier: {count:,} witnesses, every feasible (n,h,d,b) at n=6..10.")
     for d, maximum in [(1, 9510), (2, 9417), (48, 7301)]:
-        assert interval(100, 200, d) == (100*d, maximum)
-        for h in {200, 10000 - maximum, 10000 - 100*d}:
+        assert interval(100, 200, d) == (100 * d, maximum)
+        for h in {200, 10000 - maximum, 10000 - 100 * d}:
             test(100, h, d, sorted(set(interval(100, h, d))))
         print(f"n=100, d={d}: peak {maximum:,} attained.")
-    for args in [(5, 10, 1), (6, 11, 1), (6, 31, 1), (6, 12, 0),
-                 (6, 12, 1, 5), (6, 12, 1, 17), (100, 200, 1, 9511)]:
+    for args in [
+        (5, 10, 1),
+        (6, 11, 1),
+        (6, 31, 1),
+        (6, 12, 0),
+        (6, 12, 1, 5),
+        (6, 12, 1, 17),
+        (100, 200, 1, 9511),
+    ]:
         try:
             joint_witness(*args)
         except ValueError:
@@ -296,13 +322,13 @@ def prior_art():
         A, B = comparison(n)
         same_lists(A, B)
         M, N = verify(A)
-        assert M == {(i, (i-1) % n) for i in range(n)} and N == {(i, i) for i in range(n)}
+        assert M == {(i, (i - 1) % n) for i in range(n)} and N == {(i, i) for i in range(n)}
         assert (M, N) == verify(B)
         assert not A.score(N) and len(B.score(N)) == (n - 1) * (n - 2)
     print("Prior-art comparison verified for n=2..20, 50 and 100.")
 
 
-if __name__ == "__main__":
+def main() -> None:
     if not __debug__:
         raise RuntimeError("Use Python without -O: verification requires assertions.")
     examples()
@@ -313,3 +339,7 @@ if __name__ == "__main__":
     prior_art()
     intermediate_scores()
     print("PASS")
+
+
+if __name__ == "__main__":
+    main()

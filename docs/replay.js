@@ -1,33 +1,16 @@
 const Replay = (() => {
   "use strict";
 
-  function chain(n) {
+  function cascade(n) {
     if (![4, 8, 12].includes(n)) throw new RangeError("Invalid chain size");
     const engine = typeof module !== "undefined" && module.exports ? require("./engine.js") : Engine;
-    const {P, R} = engine.cascade(n, 2*n, 0);
+    const events = [];
+    const market = engine.cascade(n, 2*n, 0, event => events.push(event));
+    return {n, market, events};
+  }
 
-    // At 2n the only eligible pairs are the diagonal and the forward shift.
-    const lists = P.map((row, p) => row.filter(r => r === p || r === (p+1) % n));
-    const free = P.map((_, i) => (i+1) % n); // P1, ..., P(n-1), P0
-    const held = Array(n).fill(-1), events = [];
-    while (free.length) {
-      const p = free.shift();
-      if (!lists[p].length) continue;
-      const r = lists[p].shift(), current = held.indexOf(r);
-      let evicted = -1;
-      if (current === -1 || R[r].indexOf(p) < R[r].indexOf(current)) {
-        if (current !== -1) {
-          evicted = current;
-          held[current] = -1;
-          free.push(current);
-        }
-        held[p] = r;
-      } else {
-        free.push(p);
-      }
-      events.push({p, r, evicted, held: held.slice()});
-    }
-    return events;
+  function chain(n) {
+    return cascade(n).events;
   }
 
   // frontier.witness shifts back by k within each of two consecutive blocks.
@@ -45,7 +28,7 @@ const Replay = (() => {
     });
   }
 
-  return {chain, layers};
+  return {cascade, chain, layers};
 })();
 
 if (typeof module !== "undefined" && module.exports) module.exports = Replay;

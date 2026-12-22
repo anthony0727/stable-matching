@@ -19,12 +19,8 @@ def comparison(n: int) -> tuple[Market, Market]:
     edge = (0, 0)
 
     # Reposition the omitted partners without reversing the two allowed options.
-    P2 = [P[0].copy()] + [
-        [i - 1] + [j for j in ids if j not in (i - 1, i)] + [i] for i in ids[1:]
-    ]
-    R2 = [
-        [i for i in ids if i not in (j, j + 1)] + [j, j + 1] for j in ids[:-1]
-    ] + [R[-1].copy()]
+    P2 = [P[0].copy()] + [[i - 1] + [j for j in ids if j not in (i - 1, i)] + [i] for i in ids[1:]]
+    R2 = [[i for i in ids if i not in (j, j + 1)] + [j, j + 1] for j in ids[:-1]] + [R[-1].copy()]
     return Market(P, R, allowed, edge), Market(P2, R2, allowed.copy(), edge)
 
 
@@ -44,8 +40,16 @@ def select_blockers(market: Market, keep: Edges) -> Market:
     return Market(P, R, market.H.copy(), market.e)
 
 
-if __name__ == "__main__":
+def main() -> None:
     for n in (3, 10, 100):
-        for label, market in zip(("published rankings", "modified rankings"), comparison(n)):
+        for label, market in zip(
+            ("published rankings", "modified rankings"), comparison(n), strict=True
+        ):
             M, N = market.run()
-            print(f"n={n}, {label}, full blockers: {len(market.score(M))} -> {len(market.score(N))}")
+            print(
+                f"n={n}, {label}, full blockers: {len(market.score(M))} -> {len(market.score(N))}"
+            )
+
+
+if __name__ == "__main__":
+    main()

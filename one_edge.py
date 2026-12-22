@@ -14,9 +14,24 @@ def square(n: int) -> Edges:
     return set(product(range(n), repeat=2))
 
 
+def ranks(rows: Lists) -> list[dict[int, int]]:
+    """Invert each ordered list once. A smaller rank means a better partner."""
+    return [{partner: k for k, partner in enumerate(row)} for row in rows]
+
+
+def neighbors(n: int, edges: Edges) -> tuple[Lists, Lists]:
+    """Index both ends of an edge set in numerical, not preference, order."""
+    left = [[] for _ in range(n)]
+    right = [[] for _ in range(n)]
+    for i, j in sorted(edges):
+        left[i].append(j)
+        right[j].append(i)
+    return left, right
+
+
 def da(P: Lists, R: Lists, allowed: Edges) -> Edges:
     """Run proposer-side deferred acceptance from scratch on allowed pairs."""
-    rank = [{p: k for k, p in enumerate(row)} for row in R]
+    rank = ranks(R)
     remaining = [iter(row) for row in P]
     held = {}
     free = list(range(len(P)))
@@ -36,17 +51,22 @@ def da(P: Lists, R: Lists, allowed: Edges) -> Edges:
 
 
 def blockers(P: Lists, R: Lists, matching: Edges) -> Edges:
-    """Count even forbidden pairs. Every partner ranks above being single."""
+    """Return all full-market blockers, including forbidden pairs, in O(n²).
+
+    A proposer need only scan up to the current partner. A single proposer
+    scans the whole row, and a single receiver accepts any partner.
+    """
     left = dict(matching)
     right = {j: i for i, j in matching}
     if len(left) != len(matching) or len(right) != len(matching):
         raise ValueError("a participant has two partners")
+    rank = ranks(R)
     result = set()
     for i, row in enumerate(P):
         for j in row:
             if left.get(i) == j:
                 break
-            if j not in right or R[j].index(i) < R[j].index(right[j]):
+            if j not in right or rank[j][i] < rank[j][right[j]]:
                 result.add((i, j))
     return result
 
@@ -97,21 +117,18 @@ def bound(n: int, h: int, lost: int = 0) -> int:
     return min(n * n - h, (n - 3) * t + 2 + lost)
 
 
-def rankings(n: int, M: Edges, N: Edges, winners: set[Pair],
-             layers: list[Edges]) -> tuple[Lists, Lists]:
+def rankings(
+    n: int, M: Edges, N: Edges, winners: set[Pair], layers: list[Edges]
+) -> tuple[Lists, Lists]:
     """Build full lists with hidden layers. Winners are (side, index), P side 0."""
-    def side_lists(side):
-        def partners(edges):
-            rows = [[] for _ in range(n)]
-            for edge in sorted(edges):
-                rows[edge[side]].append(edge[1 - side])
-            return rows
+    before, after = neighbors(n, M), neighbors(n, N)
+    indexed = [neighbors(n, layer) for layer in layers]
 
-        old, new = partners(M), partners(N)
-        hidden = [partners(layer) for layer in layers]
+    def side_lists(side: int) -> Lists:
+        old, new = before[side], after[side]
         rows = []
         for i in range(n):
-            x = [j for layer in hidden for j in layer[i]]
+            x = [j for layer in indexed for j in layer[side][i]]
             if (side, i) in winners or old[i] == new[i]:
                 top = x + new[i] + old[i]
             else:
@@ -134,7 +151,7 @@ def witness(n: int, h: int, lost: int = 0) -> Market:
     # With a broken cycle, the two singles must stay forbidden to each other.
     order = sorted(marked, key=lambda pair: (pair != (t - 1, 0), pair))
     order += sorted(spare - marked)
-    H = square(n) - set(order[:n * n - h])
+    H = square(n) - set(order[: n * n - h])
     P, R = rankings(n, M, N, winners, [marked - H])
     return Market(P, R, H, (0, 1))
 
@@ -142,8 +159,12 @@ def witness(n: int, h: int, lost: int = 0) -> Market:
 def main():
     parser = argparse.ArgumentParser(description="Construct and replay a worst-case repair.")
     parser.add_argument("-n", type=int, default=10, help="people on each side (default 10)")
-    parser.add_argument("--allowed", type=int, help="pairs allowed AFTER insertion (default 2n - lost)")
-    parser.add_argument("--lost", type=int, choices=(0, 1), default=0, help="number of lost matches")
+    parser.add_argument(
+        "--allowed", type=int, help="pairs allowed AFTER insertion (default 2n - lost)"
+    )
+    parser.add_argument(
+        "--lost", type=int, choices=(0, 1), default=0, help="number of lost matches"
+    )
     parser.add_argument("--json", action="store_true", help="print full lists, graphs and outcomes")
     args = parser.parse_args()
     n, lost = args.n, args.lost
@@ -155,15 +176,18 @@ def main():
     record = market.record()
     before = len(record["full_blockers_before"])
     after = len(record["full_blockers_after"])
-    if (record["full_blockers_before"] != [market.e] or
-            len(record["matching_before"]) != n or
-            len(record["matching_after"]) != n - lost or after != bound(n, h, lost)):
+    if (
+        record["full_blockers_before"] != [market.e]
+        or len(record["matching_before"]) != n
+        or len(record["matching_after"]) != n - lost
+        or after != bound(n, h, lost)
+    ):
         raise RuntimeError("generated instance failed its claimed bound")
     if args.json:
         print(json.dumps(record, indent=2))
     else:
-        print(f"n={n}, add {market.e}, allowed pairs: {h-1} -> {h}")
-        print(f"Matches: {n} -> {n-lost}")
+        print(f"n={n}, add {market.e}, allowed pairs: {h - 1} -> {h}")
+        print(f"Matches: {n} -> {n - lost}")
         print(f"Full-market blocking pairs: {before} -> {after} (sharp bound: {bound(n, h, lost)})")
 
 

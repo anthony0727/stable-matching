@@ -306,6 +306,6 @@ const Motion = (() => {
       grid(s,Array.from({length:50},(_,i)=>((i+v+Math.floor(i/10)*3)%15)<7),v%50,t*5%1,true);
     }
   }
-  const small={n:8,market:Engine.cascade(8,16,0),events:Replay.chain(8)};
+  const small=Replay.cascade(8);
   return { Surface, preview, weave, twins, bars, groups, chain, grid, budgets };
 })();

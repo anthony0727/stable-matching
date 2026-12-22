@@ -31,18 +31,22 @@ const Engine = (() => {
   }
 
   // Proposer-side deferred acceptance, skipping only unavailable proposals.
-  function da({P, rr}, allowed) {
-    const free = indices(P.length);
+  function da({P, rr}, allowed, free = indices(P.length), onProposal) {
     const cursor = Array(P.length).fill(0);
     const held = Array(P.length).fill(-1);
     while (free.length) {
       const i = free.pop();
       while (cursor[i] < P[i].length) {
         const j = P[i][cursor[i]++];
-        if (!allowed(i, j) || !prefers(rr[j], i, held[j])) continue;
-        if (held[j] !== -1) free.push(held[j]);
-        held[j] = i;
-        break;
+        if (!allowed(i, j)) continue;
+        const current = held[j];
+        const accepted = prefers(rr[j], i, current);
+        if (accepted) {
+          if (current !== -1) free.push(current);
+          held[j] = i;
+        }
+        onProposal?.({p: i, r: j, evicted: accepted ? current : -1, held: inverse(held)});
+        if (accepted) break;
       }
     }
     return inverse(held);
@@ -63,7 +67,7 @@ const Engine = (() => {
     return pairs;
   }
 
-  function cascade(n, h, lost) {
+  function cascade(n, h, lost, onAfterProposal = null) {
     if (!Number.isInteger(n) || n < 3 || n > 100 || (lost !== 0 && lost !== 1) ||
         !Number.isInteger(h) || h < n + 2 - lost || h > n * n - lost) {
       throw new RangeError("Invalid cascade size, budget or loss");
@@ -101,11 +105,14 @@ const Engine = (() => {
     const P = rankings(next, p, i => i === 0);
     const R = rankings(inverse(next), r, j => j >= 1 && j < t);
     const m = market(P, R);
-    function run(added) {
-      const assignment = da(m, (i, j) => !banned[i].has(j) && (added || i !== 0 || j !== 1));
+    function run(added, onProposal) {
+      const allowed = (i, j) => !banned[i].has(j) && (added || i !== 0 || j !== 1);
+      // Pop P1, ..., P(n-1), then P0 so the opening triggers the cascade last.
+      const free = [0, ...ids.slice(1).reverse()];
+      const assignment = da(m, allowed, free, onProposal);
       return {assignment, blockers: blockers(m, assignment)};
     }
-    return {P, R, before: run(false), after: run(true)};
+    return {P, R, before: run(false), after: run(true, onAfterProposal)};
   }
 
   // Two hidden perfect matchings: shift back one square within each half,

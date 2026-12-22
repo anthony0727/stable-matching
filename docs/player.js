@@ -203,7 +203,7 @@ const Art = (() => {
     } else if (slug==="cascade") {
       let data;
       function size(n) {
-        data={n,events:Replay.chain(n),market:Engine.cascade(n,2*n,0)};
+        data=Replay.cascade(n);
         last=data.events.length+1;
         choose([4,8,12].map(i=>[`${i} × ${i}`,i]),n,v=>{size(v);seek(0);});
       }

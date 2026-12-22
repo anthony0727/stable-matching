@@ -21,6 +21,16 @@ only forbidden pairs. What changed was the outcome everyone compares
 them with. Before and after, the restricted market has a unique stable
 matching and everyone has a partner.
 
+## What if we admit one more pair?
+
+**Any further opening takes the count from $2^{50}$ to zero** in the
+example above. At exactly half, two modified markets give the same
+unique assignment in all 200 single-opening experiments. Yet after
+one particular opening, a single hidden comparison makes the difference
+between retaining all $2^{49}$ alternatives and losing every one.
+
+[The second opening (PDF)](preprints/The-second-opening-December-22-2026/paper.pdf) · [Example, source and verification](preprints/The-second-opening-December-22-2026/README.md) · [Manuscript map](CONTENTS.md)
+
 ## How many pairs could want to switch?
 
 In another 100 × 100 market one blocking pair can become **9,702**.

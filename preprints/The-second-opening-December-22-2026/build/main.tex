@@ -1,0 +1,353 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,margin=1.05in]{geometry}
+\usepackage{amssymb,booktabs,microtype,xcolor}
+\definecolor{ink}{RGB}{16,75,102}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdfauthor={Anthony W. Jung},pdftitle={The second opening: One hidden preference and a sharp welfare gap}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\repo}{https://github.com/anthony0727/stable-matching-one-edge}
+\newcommand{\alt}{\mathcal U}
+\raggedbottom
+\title[The second opening]{The second opening: One hidden preference and a sharp welfare gap}
+\author{Anthony W. Jung}
+\date{December 22, 2026}
+\begin{document}
+\begin{abstract}
+After one blocking pair is admitted, $2^{50}$ stable matchings can be
+strictly preferred by all 200 participants to the resulting assignment.
+Admit any further pair in that example and the count becomes zero.
+We prove a sufficient condition for this conclusion under arbitrary
+simultaneous admissions. At the sharp threshold two markets agree on
+the entire set of stable matchings, the initial set of unanimous
+alternatives and the inputs and outcomes of all 200 single admissions.
+Reversing one unobserved comparison makes the difference between losing
+all $2^{49}$ alternatives and retaining every one. This is the largest
+possible difference at that budget.
+\end{abstract}
+\maketitle
+
+\section{What an observer can see}
+
+A market has $n$ proposers and $n$ receivers with complete strict lists.
+Being single ranks last. A pair blocks an assignment if both members
+prefer one another to their assignments. Stability on a graph requires
+feasibility and absence of blockers in that graph. Write $B(X)$ for
+the blockers of $X$ among \emph{all} pairs, and $\alt(X)$ for the set
+of full-market stable matchings strictly preferred to $X$ by every
+person on both sides. Put $U(X)=|\alt(X)|$. Members of $\alt(X)$
+need not be feasible in the restricted market.
+
+Let $D$ be the set of $m$ forbidden pairs, $H$ its complement, and
+$N$ the unique stable outcome on $H$. Opening a pair means admitting it
+without changing preferences. We observe the lists projected onto
+allowed partners and the restricted stable outcome, not the rankings of
+two unavailable partners against one another.
+
+\begin{theorem}[Hidden comparison]\label{twins}
+For $n=100,m=200$, there are two profiles A and B differing by
+one adjacent transposition on one list, with the same $H$, such that:
+\begin{enumerate}
+\item On $H-e$ there is a unique perfect stable matching $M$ with
+$B(M)=\{e\}$. On $H$ the unique stable matching $N$ is perfect and
+$B(N)=D$. Both assignments agree across profiles.
+\item The entire full-market stable set agrees, and the two sets
+$\alt(N)$ coincide and have size $2^{49}$.
+\item The allowed lists agree on $H-e,H$ and on each $H+h$ for
+$h\in D$. Each single opening gives the same unique perfect outcome
+in both profiles.
+\item For a particular $f\in D$ the common outcome $Q$ on $H+f$
+has $\alt_A(Q)=\varnothing$ and $\alt_B(Q)=\alt_B(N)$.
+No larger absolute count difference is possible.
+\end{enumerate}
+In fact, among nonempty batches of openings, none in A and only
+$\{f\}$ in B permit any unanimous alternative at any stable outcome.
+\end{theorem}
+
+The full-market stable matchings themselves are not destroyed by an
+opening. What changes is the assignment used for comparison. The
+example differs from the two completions in \cite{first}, which change
+the number of blockers and do not preserve the full stable set.
+
+\begin{theorem}[Collapse]\label{collapse}
+Suppose $m\ge n+1$. If $U(N)>2^{\lfloor(m-n-1)/2\rfloor}$ then,
+for every nonempty $F\subseteq D$ and \emph{every} stable outcome $Q$
+on $H\cup F$, one has $U(Q)=0$. No history before $H$ and no uniqueness
+or perfection after expansion are required.
+\end{theorem}
+
+The criterion has content for positive even $m-n$; for odd $m-n$
+the hypothesis exceeds the general ceiling. At $(100,200)$ the strict
+inequality is necessary by Theorem~\ref{twins}. Neither theorem imposes
+an individual cap on unavailable partners.
+
+\section{Counting and collapse}
+
+Every full stable matching is perfect, since otherwise two singles
+would block. A matching belongs to $\alt(X)$ precisely when it is a
+perfect matching of $B(X)$ stable on that graph: its edges must improve
+both endpoints, and any pair blocking the improvement would block $X$
+by transitivity. Thus counts multiply over components of $B(X)$, with
+zero if a component cannot be covered.
+
+\begin{lemma}[Counting]\label{count}
+A bipartite graph with $k$ vertices per side, $k+r$ edges and a perfect
+matching has at most $2^{\lfloor r/2\rfloor}$ perfect matchings.
+For even $r$, either the graph consists of isolated edges and squares
+($K_{2,2}$) and attains the bound, or it attains at most three quarters
+of the bound.
+\end{lemma}
+
+The ceiling in the sparse range is classical \cite[Thm.~2.2]{bgm}.
+Adding isolated matched pairs reduces the general upper bound to that
+range. We give an induction to include the gap.
+\begin{proof}
+The empty graph has one matching. Choose a minimum-degree vertex on
+either side, of degree $d$. Branch on its partner. For a partner of
+degree $a$, deleting both vertices lowers $r$ by $d+a-2$; discard
+branches without a perfect matching. For $d=1$ either an isolated edge
+peels off or the drop is at least one, costing at least half when $r$
+is even. For $d\ge3$ the ratio to the bound is at most
+$d/2^{d-1}\le3/4$. For minimum degree two, choose a degree-two vertex
+next to a higher-degree vertex if possible. Drops of at least two and
+three cost factors at most $1/2$ and $1/4$ for even $r$, or $1/2$ each
+for odd $r$. Otherwise a cycle component on $t\ge2$ vertices per side
+can be removed, lowering $r$ by $t$ and dividing the count by two.
+A square preserves the ratio; longer cycles cost at least half for
+even $r$ and never increase it.
+\end{proof}
+
+\begin{lemma}[Opposition {\cite[Lemma 2]{rs}}]\label{opp}
+A couple together in one full stable matching cannot both strictly gain
+in another full stable matching.
+\end{lemma}
+\begin{proof}
+Delete common couples. Of the $2k$ remaining people at least one on
+each of the $k$ edges of the second matching prefers the first, or
+the pair blocks the first. The symmetric assertion gives at least $k$
+votes the other way. Strictness forces equality, so each couple splits
+one vote each way.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{collapse}]
+If some $h\in D$ occurred in no member of $\alt(N)$, Lemma~\ref{count}
+on $D-h$ would contradict the hypothesis. Thus every forbidden pair
+both blocks $N$ and occurs in some full stable matching. If $Q$
+uses no admitted edge it is stable on $H$, hence equals $N$, which
+every admitted edge blocks. So $Q$ contains an admitted couple.
+Lemma~\ref{opp} rules out improving both members, even by a full stable
+matching not previously counted.
+\end{proof}
+
+In particular only coverage, not the numerical hypothesis, is needed.
+Conversely after one opening \emph{every} unanimous alternative must
+use only the $m-1$ remaining forbidden edges, so the same ceiling bounds
+each count and hence the absolute difference in Theorem~\ref{twins}.
+
+\section{Construction}
+
+Number each side from 0. Write $(i,j)$ for $P_iR_j$. Take the diagonal
+$M$, the shift $N(i)=i+1\bmod 100$, and $e=(49,50)$ as in \cite{first}.
+The winners (those gaining from $M$ to $N$) are proposers 0--49 and
+receivers 50--99. The others are losers. Within each half, for each
+even $i$, forbid all four edges from rows $i,i+1$ to columns $i-2,i-1$
+cyclically within the half. These 50 squares avoid $M,N$. The orders
+below list groups best first, with unlisted partners appended in index
+order.
+\[
+\begin{array}{c|cccc}
+ &1&2&3&4\\ \hline
+\text{winner}&D&N&M&\text{rest}\\
+\text{loser}&M&D&N&\text{rest}
+\end{array}
+\]
+In the original profile a winner prefers the same position in its
+square, a loser the opposite. Both orientations of every square are
+stable: either winners or losers get their favorite inside it.
+Thus $U(N)=2^{50}$ once $B(N)=D$ is shown.
+
+\subsection*{Why the restricted outcomes are unique}
+Here is a useful argument for any two block sizes. Label the winners
+and their diagonal partners in each block $W_i,L_i$ for $0\le i<s$,
+in increasing order of original indices for the first block and
+\emph{decreasing} order for the second. Then $e$ joins the last winners;
+$N$ also joins $W_i$ to $L_{i+1}$ when $i<s-1$, and the two $L_0$'s
+to each other. With $e$ removed, repeated mutual first choices force
+the diagonals from the last indices down. Only $e$ blocks $M$. With
+$e$ admitted, it is forced first, then the shift edges from the last
+indices down, then the two $L_0$'s. Exactly $D$ blocks $N$.
+
+Every single opening $h=W_iL_j$ within a block must be used by
+uniqueness on $H$ and blocking of $N$. Delete the two endpoints.
+If $i<s-1$, force $e$ and the shifts in the other block; if $i=s-1$
+force the other block's diagonals instead. In the affected block,
+successively remove mutual first choices among those remaining:
+\begin{itemize}
+\item For $j<i$, force the shifts above $i$ and then those from
+$i-1$ down to $j$. Force diagonals from $j-1$ down to 0. If $i<s-1$
+the only remaining partners are $L_{i+1}$ and the other block's $L_0$;
+they are allowed.
+\item For $j>i+1$, force shifts from $s-2$ down to $j$, diagonals
+from $j-1$ down to $i+1$, and shifts from $i-1$ down to 0. The two
+$L_0$'s remain.
+\end{itemize}
+Empty intervals are skipped. Existence of a stable outcome by deferred
+acceptance \cite{gs} and these forced steps give uniqueness and
+perfection, regardless of within-$D$ rankings.
+
+\subsection*{The two profiles}
+Change the original profile so that $P_3$ ranks $R_0$ first. This is A.
+In B reverse just $P_2$'s first two choices as well:
+\[
+\begin{array}{c|ll}
+ &\text{A}&\text{B}\\ \hline
+P_2&0,1,3,2&1,0,3,2\\
+P_3&0,1,4,3&0,1,4,3\\
+R_0&0,3,2,99&0,3,2,99\\
+R_1&1,2,3,0&1,2,3,0
+\end{array}
+\]
+At most one of the two transposed names is visible in every listed
+experiment. In every full stable matching $R_0$ must have $P_0$ or
+$P_3$, else $(3,0)$ blocks. Thus $(2,0)$ can neither occur nor block
+there, in either profile. This is an instance of unattractive-pair
+deletion \cite[Lemma 1]{gny}. Since the transposition affects no other
+test on such a matching, stability transfers both ways.
+
+Inside $D$ the pair $(3,0)$ is mutually first, forcing $(2,1)$ as well;
+both receivers get their favorite forbidden partner. The 49 remaining
+squares give exactly the same $2^{49}$ alternatives in A and B. Open
+$f=(2,0)$. The preceding argument gives
+\[
+ Q=(N\setminus\{(2,3),(99,0)\})\cup\{(2,0),(99,3)\}.
+\]
+In A, $P_2$ has his full favorite. In B every old alternative gives him
+$R_1$ and gives $R_0$ her preferred $P_3$. The two remaining affected
+people prefer all their forbidden choices to their new partners.
+There can be no new alternative outside the old set, since
+$B(Q)\subseteq D=B(N)$. The full blocker counts, unlike the observable
+data, differ: 198 in A and 199 in B.
+
+For any nonempty batch, at least one admitted edge must be used.
+A strict improvement would use only still forbidden edges; hence no
+admitted edge used can be either endpoint's favorite in $D$. The only
+possibilities are $(3,1)$ in A and $(3,1),f$ in B. If $(3,1)$ is used,
+$P_0$ cannot use a forbidden edge and his best original allowed
+partner $R_1$ is taken. He and $R_0$ must match or block; she then
+has her full favorite. Thus only B using $f$ alone remains. Its outcome
+is stable already on $H+f$, hence is $Q$. Every other forbidden edge
+blocks $Q$ in B, excluding any larger batch. This proves
+Theorem~\ref{twins}.
+
+\section{The second largest count}
+
+\begin{proposition}
+At $(100,200)$ the only counts above $2^{49}$ are $2^{50}$ and
+$3\cdot 2^{48}$. The latter forces 48 square components, one isolated
+edge, and a $3$-by-$3$ component with seven edges, unique up to relabelling.
+\end{proposition}
+\begin{proof}
+If $D$ consists of isolated edges and squares it must be 50 squares.
+By the blocker test a failed orientation in any square costs at least
+half the products. Otherwise Lemma~\ref{count} gives the three-quarter
+bound. We first analyze equality in this latter bound.
+All perfect matchings of $D$ must then be stable and unanimous, and
+every edge is covered by the deletion argument. Hence every leaf is
+on an isolated edge. Peel isolated edges and square components. Longer
+cycle components would cost at least half.
+
+If the remaining minimum degree is at least three, equality in the
+branching estimate requires degree three at the chosen vertex and its
+neighbors, and only isolated edges and squares after any one deletion.
+Each remaining vertex therefore lost at least one neighbor. The two
+deleted vertices had just two other neighbors each, forcing $K_{3,3}$
+before deletion. At most six of its nine edges are last at some
+endpoint. For an edge last at neither end, match each endpoint to a
+worse partner, then match the remaining two. This violates stability.
+
+Thus a degree-two vertex $v$ borders a higher-degree vertex $x$.
+Its other neighbor $u$ must have degree two, or the two branches would
+cost at least half. Matching $v$ to $u$ must attain the full branch
+bound. Deleting them leaves isolated edges and squares; $x$ lies in
+a square since its remaining degree is at least two. The only links back
+are $vx$ and $uy$ for some $y$. A perfect matching using $vx$ must use
+$uy$, so $y$ lies in that same square by balance. This gives the claimed
+component, with one isolated edge needed to balance the edge count.
+
+To attain the bound, replace the original squares on rows $0,1,6,7$.
+For columns $(a,b,c,d)=(48,49,4,5)$ use these local orders:
+\[
+\begin{array}{c|l@{\qquad}c|l}
+0&a,b,c&a&1,0\\
+1&b,a&b&6,0,1\\
+6&c,b&c&0,6\\
+7&d&d&7
+\end{array}
+\]
+The only choices are $(a,b,c,d),(b,a,c,d),(c,a,b,d)$ in row order.
+The first gives rows their favorites, the last gives columns theirs.
+In the middle only rows 0 and 1 want to move, and both desired columns
+prefer their assigned partners. The other 48 squares remain free.
+\end{proof}
+
+\section{Why uniqueness matters}
+
+With the coverage used in Theorem~\ref{collapse}, there is an exact
+substitute for uniqueness. Collapse for every nonempty expansion at
+every stable outcome holds if and only if each stable $T$ on $H$ with
+$U(T)>0$ satisfies $B(T)=D$. Indeed, a surviving outcome cannot use
+an admitted edge, by opposition, so would be such a $T$ and fail to be
+blocked by an admitted edge. Conversely, if $h\in D$ does not block
+such a $T$, then $T$ itself works after admitting $h$.
+
+Here is a failure even with an initial unique $M$ and the same proposing
+side throughout. Starting from the original peak, make these moves in
+order. Each triple lists a person, a partner to move, and the partner
+immediately before whom to insert that name:
+\[
+(P_0,2,0),\ (P_1,8,1),\ (P_7,2,7),\
+(R_2,7,4),\ (R_2,0,7),\ (R_8,1,7).
+\]
+The additional attractive edges have a receiver preferring the diagonal.
+Only $e$ blocks $M$. On $H-e$ receiver proposals still yield $M$.
+With proposer proposals the diagonal rejection chain reaches $P_7$,
+who displaces $P_1$ at $R_2$. Rejected at $R_8$, $P_1$ displaces $P_0$
+at $R_1$. Now $P_0$ displaces $P_7$ at $R_2$. Returning to his diagonal,
+$P_7$ starts a chain down to $P_2$, displacing $P_0$, who takes $R_0$.
+Agreement of both extremes gives uniqueness.
+
+On $H$ proposer proposals yield $N$ as before, with $U(N)=2^{50}$.
+But exchange the partners of $P_1,P_7$ in $N$ to obtain $T$. Both
+receivers prefer the exchange. The two proposers still rank their new
+partners above their respective diagonals; their former partners reject
+them, and neither wants another allowed partner. Directly, $B(T)=D-\{(4,2)\}$: $R_2$ ranks $P_7$ above $P_4$.
+Open $(4,2)$. Now $P_4$ displaces $P_1$ at $R_2$, $P_1$ displaces $P_7$
+at $R_8$, and $P_7$ displaces $P_4$ at $R_2$. Returning to $R_5$,
+$P_4$ leaves $T$ as the outcome. Exactly one square orientation is
+lost, giving $U(T)=2^{49}$.
+
+\paragraph{Scope and verification.}
+This AI-assisted research note gives mathematical proofs, not a
+priority claim or a formalization. The accompanying
+\href{\repo/tree/main/preprints/The-second-opening-December-22-2026}{checker}
+checks these proposal outcomes and gives a separate
+example where two simultaneous admissions preserve all $2^{49}$
+alternatives. These are separate from the profiles in Theorem~\ref{twins}.
+
+\begin{thebibliography}{9}
+\bibitem{bgm} R.~A. Brualdi, J.~L. Goldwasser and T.~S. Michael,
+\href{https://doi.org/10.1016/0097-3165(88)90019-2}{Maximum permanents of matrices of zeros and ones},
+J. Combin. Theory Ser. A 47 (1988), 207--245.
+\bibitem{gs} D. Gale and L.~S. Shapley,
+College admissions and the stability of marriage, Amer. Math. Monthly 69 (1962), 9--15.
+\bibitem{gny} G.~Z. Gutin, P.~R. Neary and A. Yeo,
+\href{https://arxiv.org/abs/2204.03989}{Finding all stable matchings with assignment constraints}, arXiv:2204.03989, Lemma 1.
+\bibitem{first} A.~W. Jung,
+\href{\repo/tree/main/preprints/One-more-pair-December-21-2026}{One more pair: Blocking pairs versus unanimous improvements in stable matching},
+research preprint, Dec.~21, 2026.
+\bibitem{rs} A.~E. Roth and M.~A.~O. Sotomayor,
+\href{https://doi.org/10.2307/1911052}{The college admissions problem revisited},
+Econometrica 57 (1989), 559--570.
+\end{thebibliography}
+\end{document}

@@ -1,5 +1,12 @@
 # Release history
 
+## December 22, 2026 · The second opening
+
+[New manuscript](preprints/The-second-opening-December-22-2026/README.md) on collapse and a sharp
+hidden-preference example, with [source](preprints/The-second-opening-December-22-2026/build/main.tex)
+and a [standalone checker](preprints/The-second-opening-December-22-2026/check.py).
+The December 21 manuscripts and Lean development are unchanged.
+
 ## December 21, 2026 · Initial release
 
 [**One more pair**](preprints/One-more-pair-December-21-2026/README.md)

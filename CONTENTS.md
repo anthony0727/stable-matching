@@ -30,6 +30,19 @@ falls to 9,510 for $d=1$, then 9,417 for $d=2$ and 7,301 for $d=48$.
 
 [Source, build and citation](preprints/One-more-pair-December-21-2026/README.md) · [Proof sketch](FRONTIER.md) · [Lean](lean/OneEdge/Frontier.lean) · [Construction](frontier.py) · [Offline demo](demo.html)
 
+## After the second opening
+
+### [The second opening: One hidden preference and a sharp welfare gap](preprints/The-second-opening-December-22-2026/paper.pdf)
+
+Let $m$ count forbidden pairs on $n$ people per side, $m>n$.
+At a unique restricted stable outcome, more than
+$2^{\lfloor(m-n-1)/2\rfloor}$ unanimous alternatives force zero at every
+stable outcome after any nonempty expansion. At (100,200), equality
+allows a gap of $2^{49}$ even with the full stable set, the pre-expansion
+alternatives and all single-opening inputs and outcomes held fixed.
+
+[Source, build and citation](preprints/The-second-opening-December-22-2026/README.md) · [Checker](preprints/The-second-opening-December-22-2026/check.py) · [Output](preprints/The-second-opening-December-22-2026/results.txt). Mathematical proofs and finite checks; not covered by the first paper's Lean proofs.
+
 ## Component notes
 
 The main paper incorporates the following two notes. Their original

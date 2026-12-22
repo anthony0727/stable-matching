@@ -1,0 +1,18 @@
+Only P2's first two choices differ: 0,1 -> 1,0.
+Open (49,50), then (2,0). Rankings within each case are fixed.
+allowed    same visible lists/outcome    blockers      stable unanimous
+   9799    yes                             1 /   1     0 / 0
+   9800    yes                           200 / 200     1,125,899,906,842,624 / 562,949,953,421,312
+   9801    yes                           198 / 199     0 / 562,949,953,421,312
+Original: all 200 single openings give unique perfect outcomes,
+each using the opened pair, with zero strict improvements even ignoring stability.
+Full blockers: 5 to 198; 4 cases change only two couples and leave 198 blockers.
+Runner-up: 844,424,930,131,968. Gap from peak: 281,474,976,710,656.
+Twins: all 200 allowed single-opening inputs and unique outcomes agree.
+Both start at half. Openings preserving alternatives: none vs (2,0) only.
+Nonunique intermediate market: same-side DA goes from peak to half, not zero.
+Even starting from unique M with just one blocker: 0 -> peak -> half.
+Seven-edge component: exactly 2 of 576 local profiles stabilize all 3 choices.
+Redesigned batch: opening (2,0) and (2,5) together preserves all 2^49.
+Perfect matching bounds and coverage: 66,067 labelled graphs (0..4 per side).
+PASS

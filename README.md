@@ -1,6 +1,10 @@
-# One more pair
+# Stable matching after edge additions
 
-Anthony W. Jung · Stable matching after one edge insertion · December 21, 2026
+Anthony W. Jung · Research preprints and supporting proofs
+
+[Manuscript map](CONTENTS.md) · [First opening](preprints/One-more-pair-December-21-2026/README.md) · [Second opening](preprints/The-second-opening-December-22-2026/README.md) · [Release history](history.md)
+
+## One more pair
 
 **Only one pair would rather be together.** Let them match and rerun
 deferred acceptance with the same rankings. **They get each other.**
@@ -14,7 +18,7 @@ deferred acceptance with the same rankings. **They get each other.**
 Even the two who just got each other **strictly prefer every one of
 those $2^{50}$ matchings** to the new outcome.
 
-[**Read the paper**](preprints/One-more-pair-December-21-2026/paper.pdf) · [One-page overview](overview.pdf) · [Download the interactive demo](https://github.com/anthony0727/stable-matching-one-edge/raw/refs/heads/main/demo.html) · [Lean 4 proofs](lean/README.md)
+[**Read the paper**](preprints/One-more-pair-December-21-2026/paper.pdf) · [One-page overview](overview.pdf) · [Download the interactive demo](https://github.com/anthony0727/stable-matching-edge-additions/raw/refs/heads/main/demo.html) · [Lean 4 proofs](lean/README.md)
 
 The alternatives were stable in the full market all along. They use
 only forbidden pairs. What changed was the outcome everyone compares

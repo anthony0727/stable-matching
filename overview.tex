@@ -3,8 +3,8 @@
 \usepackage{amsmath,amssymb,booktabs,microtype,xcolor}
 \definecolor{ink}{RGB}{19,76,121}
 \usepackage[colorlinks,allcolors=ink]{hyperref}
-\hypersetup{pdftitle={Stable matching after one edge insertion: overview},pdfauthor={Anthony W. Jung}}
-\newcommand{\repo}{https://github.com/anthony0727/stable-matching-one-edge}
+\hypersetup{pdftitle={Stable matching after edge additions: overview},pdfauthor={Anthony W. Jung}}
+\newcommand{\repo}{https://github.com/anthony0727/stable-matching-edge-additions}
 \newcommand{\mainpaper}{\repo/blob/main/preprints/One-more-pair-December-21-2026/paper.pdf}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{3pt}
@@ -13,7 +13,7 @@
 \begin{center}
 {\Large\bfseries One more pair\par}
 Stable matching after one edge insertion\par
-\small \href{\repo}{Anthony W. Jung} \enspace$\cdot$\enspace December 21, 2026
+\small \href{\repo}{Anthony W. Jung} \enspace$\cdot$\enspace December 22, 2026
 \enspace$\cdot$\enspace \href{\repo/blob/main/CONTENTS.md}{Manuscript map}
 \end{center}
 
@@ -78,10 +78,16 @@ For fixed $n,h,d$, every integer in the interval is attained with the same
 allowed lists, the same outcomes and the same $d$ designated alternatives.
 Only the positions of forbidden partners vary between instances.
 
+\medskip\textbf{\href{\repo/tree/main/preprints/The-second-opening-December-22-2026}{The second opening.}}
+Admit any further pair in the first example and the count goes from
+$2^{50}$ to zero. At half, two markets give identical outcomes in all
+200 single-opening experiments. After one such opening a single hidden
+comparison decides whether all $2^{49}$ alternatives survive or none do.
+
 \medskip\hrule\smallskip
-{\small AI-assisted research preprint.\quad
+{\small AI-assisted research preprints.\quad
 \href{\mainpaper}{Paper}\enspace$\cdot$\enspace
 \href{\repo/blob/main/FRONTIER.md}{Worked proof}\enspace$\cdot$\enspace
-\href{\repo/tree/main/lean}{Lean 4 proofs}\enspace$\cdot$\enspace
+\href{\repo/tree/main/lean}{Lean: first opening}\enspace$\cdot$\enspace
 \href{\repo}{Code and demo}}
 \end{document}

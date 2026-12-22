@@ -45,6 +45,6 @@ in place of `tectonic main.tex`.
   title        = {Blocking pairs after one edge insertion},
   howpublished = {Preprint, December 21 edition},
   year         = {2026},
-  url          = {https://github.com/anthony0727/stable-matching-one-edge/blob/main/preprints/Blocking-pairs-after-one-edge-insertion-December-21-2026/paper.pdf}
+  url          = {https://github.com/anthony0727/stable-matching-edge-additions/blob/main/preprints/Blocking-pairs-after-one-edge-insertion-December-21-2026/paper.pdf}
 }
 ```

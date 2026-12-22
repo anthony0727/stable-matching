@@ -1,5 +1,11 @@
 # Release history
 
+## December 22, 2026 · Collection name
+
+The repository is now **stable-matching-edge-additions** to include
+single and simultaneous openings. Earlier PDF and LaTeX releases retain
+their original links; the old GitHub address redirects here.
+
 ## December 22, 2026 · The second opening
 
 [New manuscript](preprints/The-second-opening-December-22-2026/README.md) on collapse and a sharp

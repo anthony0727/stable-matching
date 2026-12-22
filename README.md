@@ -1,4 +1,4 @@
-# Stable matching rewiring
+# Stable matching
 
 Anthony W. Jung · Research preprints and supporting proofs
 
@@ -22,7 +22,7 @@ deferred acceptance with the same rankings. **They get each other.**
 Even the two who just got each other **strictly prefer every one of
 those $2^{50}$ matchings** to the new outcome.
 
-[**Read the paper**](preprints/One-more-pair-December-21-2026/paper.pdf) · [One-page overview](overview.pdf) · [Download the interactive demo](https://github.com/anthony0727/stable-matching-rewiring/raw/refs/heads/main/demo.html) · [Lean 4 proofs](lean/README.md)
+[**Read the paper**](preprints/One-more-pair-December-21-2026/paper.pdf) · [One-page overview](overview.pdf) · [Download the interactive demo](https://github.com/anthony0727/stable-matching/raw/refs/heads/main/demo.html) · [Lean 4 proofs](lean/README.md)
 
 The alternatives were stable in the full market all along. They use
 only forbidden pairs. What changed was the outcome everyone compares

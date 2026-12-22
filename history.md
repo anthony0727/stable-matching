@@ -2,8 +2,8 @@
 
 ## December 22, 2026 · Collection name
 
-The repository is now **stable-matching-rewiring** to include
-single and simultaneous openings. Earlier PDF and LaTeX releases retain
+The repository is now **stable-matching**. It collects related research on
+changes in eligibility, hidden preferences and stable outcomes. Earlier PDF and LaTeX releases retain
 their original links; the old GitHub address redirects here.
 
 ## December 22, 2026 · The second opening
